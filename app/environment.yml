@@ -1,0 +1,6 @@
+# Packages for Streamlit in Snowflake (Anaconda channel provided by Snowflake)
+name: sf_env
+channels:
+  - snowflake
+dependencies:
+  - pandas

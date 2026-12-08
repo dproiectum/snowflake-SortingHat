@@ -1,0 +1,57 @@
+EMPLOYE_ID,PRENOM,NOM,EMAIL,LOGIN,POSTE,GROUPE,PROFIL,MANAGER_ID,STATUT,DATE_ARRIVEE,DATE_DEPART,DERNIERE_CONNEXION
+E001,Isabelle,Fournier,isabelle.fournier@securihome.example,isabelle.fournier,Directrice générale,DIRECTION,MANAGER,,ACTIF,2025-02-20,,2026-12-08 12:00:00
+E002,Antoine,Girard,antoine.girard@securihome.example,antoine.girard,Responsable sécurité (RSSI),DIRECTION,MANAGER,E001,ACTIF,2023-08-23,,2026-12-07 10:00:00
+E003,Paul,Martin,paul.martin@securihome.example,paul.martin,Responsable RH,RH,MANAGER,E001,ACTIF,2025-03-29,,2026-12-03 16:00:00
+E004,Claire,Bernard,claire.bernard@securihome.example,claire.bernard,Directrice financière,FINANCE,MANAGER,E001,ACTIF,2025-05-31,,2026-12-04 14:00:00
+E005,Julien,Petit,julien.petit@securihome.example,julien.petit,Directeur commercial,COMMERCIAL,MANAGER,E001,ACTIF,2026-01-12,,2026-12-08 09:00:00
+E006,Sophie,Moreau,sophie.moreau@securihome.example,sophie.moreau,Responsable des opérations,OPS,MANAGER,E001,ACTIF,2023-12-09,,2026-12-07 16:00:00
+E007,Lucas,Garnier,lucas.garnier@securihome.example,lucas.garnier,Responsable marketing,MARKETING,MANAGER,E001,ACTIF,2026-02-03,,2026-12-04 11:00:00
+E008,Thomas,Leroy,thomas.leroy@securihome.example,thomas.leroy,Responsable Data Plateforme,DATA_PLATEFORME,MANAGER,E001,ACTIF,2021-09-07,,2026-12-07 15:00:00
+E009,Marie,Dupont,marie.dupont@securihome.example,marie.dupont,Chargée de paie,RH,USER,E003,ACTIF,2026-11-26,,2026-12-02 08:00:00
+E010,Karim,Haddad,karim.haddad@securihome.example,karim.haddad,Data engineer,DATA_PLATEFORME,DATA_ENGINEER,E008,ACTIF,2024-08-07,,2026-12-03 14:00:00
+E011,Léa,Roux,lea.roux@securihome.example,lea.roux,Analytics engineer,MARKETING,ANALYTICS_ENGINEER,E007,ACTIF,2022-07-29,,2026-12-06 10:00:00
+E012,Hugo,Lambert,hugo.lambert@securihome.example,hugo.lambert,Comptable,FINANCE,USER,E004,ACTIF,2023-12-23,,2026-12-02 13:00:00
+E013,Nadia,Benali,nadia.benali@securihome.example,nadia.benali,Administratrice des accès,DATA_PLATEFORME,ACCESS_ADMIN,E008,ACTIF,2025-03-30,,2026-12-08 14:00:00
+E014,Inès,Denis,ines.denis@securihome.example,ines.denis,Analyste SIRH,RH,ANALYTICS_ENGINEER,E003,ACTIF,2022-07-14,,2026-12-04 12:00:00
+E015,Emma,Vidal,emma.vidal@securihome.example,emma.vidal,Gestionnaire RH,RH,USER,E003,ACTIF,2021-03-28,,2026-12-04 09:00:00
+E016,Vincent,Boyer,vincent.boyer@securihome.example,vincent.boyer,Gestionnaire RH,RH,USER,E003,ACTIF,2023-02-07,,2026-12-02 18:00:00
+E017,Justine,Dumont,justine.dumont@securihome.example,justine.dumont,Gestionnaire RH,RH,USER,E003,ACTIF,2024-03-26,,2026-12-03 09:00:00
+E018,Emma,Roche,emma.roche@securihome.example,emma.roche,Gestionnaire RH,RH,USER,E003,ACTIF,2023-11-01,,2026-12-02 12:00:00
+E019,Antoine,Nicolas,antoine.nicolas@securihome.example,antoine.nicolas,Gestionnaire RH,RH,USER,E003,ACTIF,2025-04-04,,2026-12-05 12:00:00
+E020,Nina,Martinez,nina.martinez@securihome.example,nina.martinez,Analyste contrôle de gestion,FINANCE,ANALYTICS_ENGINEER,E004,ACTIF,2022-04-19,,2026-12-07 13:00:00
+E021,Théo,Morin,theo.morin@securihome.example,theo.morin,Comptable,FINANCE,USER,E004,ACTIF,2023-05-25,,2026-12-03 18:00:00
+E022,Salomé,Guerin,salome.guerin@securihome.example,salome.guerin,Comptable,FINANCE,USER,E004,ACTIF,2024-06-21,,2026-12-04 11:00:00
+E023,Sarah,Meunier,sarah.meunier@securihome.example,sarah.meunier,Comptable,FINANCE,USER,E004,ACTIF,2022-02-18,,2026-12-06 18:00:00
+E024,Guillaume,Lucas,guillaume.lucas@securihome.example,guillaume.lucas,Comptable,FINANCE,USER,E004,ACTIF,2023-12-05,,2026-12-03 13:00:00
+E025,Mathieu,Nicolas,mathieu.nicolas@securihome.example,mathieu.nicolas,Comptable,FINANCE,USER,E004,ACTIF,2026-01-11,,2026-12-02 13:00:00
+E026,Océane,Mathieu,oceane.mathieu@securihome.example,oceane.mathieu,Comptable,FINANCE,USER,E004,ACTIF,2025-08-24,,2026-12-07 17:00:00
+E027,Agathe,Marchand,agathe.marchand@securihome.example,agathe.marchand,Comptable,FINANCE,USER,E004,ACTIF,2024-01-03,,2026-12-03 15:00:00
+E028,Océane,Gerard,oceane.gerard@securihome.example,oceane.gerard,Analyste ventes,COMMERCIAL,ANALYTICS_ENGINEER,E005,ACTIF,2021-03-30,,2026-12-07 12:00:00
+E029,Manon,Henry,manon.henry@securihome.example,manon.henry,Conseiller commercial,COMMERCIAL,USER,E005,ACTIF,2023-06-11,,2026-12-03 17:00:00
+E030,Margaux,Gaillard,margaux.gaillard@securihome.example,margaux.gaillard,Conseiller commercial,COMMERCIAL,USER,E005,ACTIF,2021-11-29,,2026-12-06 11:00:00
+E031,Manon,Giraud,manon.giraud@securihome.example,manon.giraud,Conseiller commercial,COMMERCIAL,USER,E005,ACTIF,2020-11-08,,2026-12-08 08:00:00
+E032,Romain,Gauthier,romain.gauthier@securihome.example,romain.gauthier,Conseiller commercial,COMMERCIAL,USER,E005,ACTIF,2024-08-05,,2026-12-02 18:00:00
+E033,Margaux,Barbier,margaux.barbier@securihome.example,margaux.barbier,Conseiller commercial,COMMERCIAL,USER,E005,ACTIF,2025-09-04,,2026-12-05 14:00:00
+E034,Rayan,Meunier,rayan.meunier@securihome.example,rayan.meunier,Conseiller commercial,COMMERCIAL,USER,E005,ACTIF,2020-06-15,,2026-12-06 16:00:00
+E035,Camille,Renard,camille.renard@securihome.example,camille.renard,Conseiller commercial,COMMERCIAL,USER,E005,ACTIF,2025-02-07,,2026-12-03 16:00:00
+E036,Hélène,Rey,helene.rey@securihome.example,helene.rey,Conseiller commercial,COMMERCIAL,USER,E005,ACTIF,2022-07-29,,2026-12-08 12:00:00
+E037,Margaux,Perrin,margaux.perrin@securihome.example,margaux.perrin,Conseiller commercial,COMMERCIAL,USER,E005,ACTIF,2021-04-20,,2026-12-08 12:00:00
+E038,Damien,Picard,damien.picard@securihome.example,damien.picard,Conseiller commercial,COMMERCIAL,USER,E005,ACTIF,2024-05-21,,2026-12-04 09:00:00
+E039,Olivier,Masson,olivier.masson@securihome.example,olivier.masson,Conseiller commercial,COMMERCIAL,USER,E005,ACTIF,2020-09-11,,2026-12-04 11:00:00
+E040,Alexandre,Dumont,alexandre.dumont@securihome.example,alexandre.dumont,Conseiller commercial,COMMERCIAL,USER,E005,PARTI,2024-07-30,2026-10-24,2026-10-23 09:00:00
+E041,Camille,Barbier,camille.barbier@securihome.example,camille.barbier,Analyste opérations,OPS,ANALYTICS_ENGINEER,E006,ACTIF,2022-10-03,,2026-12-05 08:00:00
+E042,Romain,Dumont,romain.dumont@securihome.example,romain.dumont,Opérateur de télésurveillance,OPS,USER,E006,ACTIF,2022-12-10,,2026-12-07 08:00:00
+E043,Yanis,Brunet,yanis.brunet@securihome.example,yanis.brunet,Opérateur de télésurveillance,OPS,USER,E006,ACTIF,2025-07-04,,2026-12-08 15:00:00
+E044,Chloé,Picard,chloe.picard@securihome.example,chloe.picard,Opérateur de télésurveillance,OPS,USER,E006,ACTIF,2020-06-01,,2026-12-02 10:00:00
+E045,Manon,Roche,manon.roche@securihome.example,manon.roche,Opérateur de télésurveillance,OPS,USER,E006,ACTIF,2021-01-22,,2026-12-04 10:00:00
+E046,Pauline,Joly,pauline.joly@securihome.example,pauline.joly,Opérateur de télésurveillance,OPS,USER,E006,ACTIF,2021-08-23,,2026-12-07 16:00:00
+E047,Guillaume,Clement,guillaume.clement@securihome.example,guillaume.clement,Opérateur de télésurveillance,OPS,USER,E006,ACTIF,2022-11-23,,2026-12-05 18:00:00
+E048,Salomé,Dumont,salome.dumont@securihome.example,salome.dumont,Opérateur de télésurveillance,OPS,USER,E006,ACTIF,2021-06-23,,2026-12-04 15:00:00
+E049,Romain,Henry,romain.henry@securihome.example,romain.henry,Opérateur de télésurveillance,OPS,USER,E006,ACTIF,2023-11-14,,2026-12-08 13:00:00
+E050,Nicolas,Gaillard,nicolas.gaillard@securihome.example,nicolas.gaillard,Opérateur de télésurveillance,OPS,USER,E006,ACTIF,2023-10-23,,2026-12-04 11:00:00
+E051,Camille,Guerin,camille.guerin@securihome.example,camille.guerin,Opérateur de télésurveillance (ex-Commercial),OPS,USER,E006,ACTIF,2025-09-23,,2026-12-07 09:00:00
+E052,Emma,Duval,emma.duval@securihome.example,emma.duval,Chargé de marketing,MARKETING,USER,E007,ACTIF,2025-08-05,,2026-12-04 11:00:00
+E053,Hélène,Roche,helene.roche@securihome.example,helene.roche,Chargé de marketing,MARKETING,USER,E007,ACTIF,2020-12-11,,2026-12-07 16:00:00
+E054,Manon,Vidal,manon.vidal@securihome.example,manon.vidal,Chargé de marketing,MARKETING,USER,E007,ACTIF,2021-02-01,,2026-12-07 15:00:00
+E055,Samuel,Clement,samuel.clement@securihome.example,samuel.clement,Chargé de marketing,MARKETING,USER,E007,ACTIF,2025-05-01,,2026-12-08 18:00:00
+E056,Margaux,Denis,margaux.denis@securihome.example,margaux.denis,Data engineer,DATA_PLATEFORME,DATA_ENGINEER,E008,ACTIF,2021-08-22,,2026-12-05 15:00:00

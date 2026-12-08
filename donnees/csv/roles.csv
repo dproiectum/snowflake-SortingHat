@@ -1,0 +1,65 @@
+ROLE_NAME,GROUPE,PROFIL,TYPE_ROLE,NIVEAU,DESCRIPTION
+RH_REPORTING_R,RH,,ACCES,0,Lecture des vues de reporting (données sensibles masquées)
+RH_PREPARE_R,RH,,ACCES,0,Lecture des tables préparées (couche TRANSFORM)
+RH_TRANSFORM_RW,RH,,ACCES,0,Création et modification des tables et vues TRANSFORM
+RH_RAW_RW,RH,,ACCES,0,Accès aux données brutes et à l'ingestion (RAW)
+RH_PIPELINE_ADMIN,RH,,ACCES,0,"Création des tâches planifiées, stages et pipes"
+RH_DEMANDES_APPROVER,RH,,ACCES,0,Validation des demandes d'accès du groupe (SortingHat)
+WH_RH_XS_USAGE,RH,,ACCES,0,Utilisation du warehouse WH_RH_XS
+WH_RH_TRANSFORM_ADMIN,RH,,ACCES,0,Utilisation et redimensionnement de WH_RH_TRANSFORM
+RH_USER,RH,USER,PROFIL,1,Profil user du groupe RH
+RH_MANAGER,RH,MANAGER,PROFIL,2,Profil manager du groupe RH
+RH_ANALYTICS_ENGINEER,RH,ANALYTICS_ENGINEER,PROFIL,3,Profil analytics engineer du groupe RH
+RH_DATA_ENGINEER,RH,DATA_ENGINEER,PROFIL,4,Profil data engineer du groupe RH
+FINANCE_REPORTING_R,FINANCE,,ACCES,0,Lecture des vues de reporting (données sensibles masquées)
+FINANCE_PREPARE_R,FINANCE,,ACCES,0,Lecture des tables préparées (couche TRANSFORM)
+FINANCE_TRANSFORM_RW,FINANCE,,ACCES,0,Création et modification des tables et vues TRANSFORM
+FINANCE_RAW_RW,FINANCE,,ACCES,0,Accès aux données brutes et à l'ingestion (RAW)
+FINANCE_PIPELINE_ADMIN,FINANCE,,ACCES,0,"Création des tâches planifiées, stages et pipes"
+FINANCE_DEMANDES_APPROVER,FINANCE,,ACCES,0,Validation des demandes d'accès du groupe (SortingHat)
+WH_FINANCE_XS_USAGE,FINANCE,,ACCES,0,Utilisation du warehouse WH_FINANCE_XS
+WH_FINANCE_TRANSFORM_ADMIN,FINANCE,,ACCES,0,Utilisation et redimensionnement de WH_FINANCE_TRANSFORM
+FINANCE_USER,FINANCE,USER,PROFIL,1,Profil user du groupe Finance
+FINANCE_MANAGER,FINANCE,MANAGER,PROFIL,2,Profil manager du groupe Finance
+FINANCE_ANALYTICS_ENGINEER,FINANCE,ANALYTICS_ENGINEER,PROFIL,3,Profil analytics engineer du groupe Finance
+FINANCE_DATA_ENGINEER,FINANCE,DATA_ENGINEER,PROFIL,4,Profil data engineer du groupe Finance
+COMMERCIAL_REPORTING_R,COMMERCIAL,,ACCES,0,Lecture des vues de reporting (données sensibles masquées)
+COMMERCIAL_PREPARE_R,COMMERCIAL,,ACCES,0,Lecture des tables préparées (couche TRANSFORM)
+COMMERCIAL_TRANSFORM_RW,COMMERCIAL,,ACCES,0,Création et modification des tables et vues TRANSFORM
+COMMERCIAL_RAW_RW,COMMERCIAL,,ACCES,0,Accès aux données brutes et à l'ingestion (RAW)
+COMMERCIAL_PIPELINE_ADMIN,COMMERCIAL,,ACCES,0,"Création des tâches planifiées, stages et pipes"
+COMMERCIAL_DEMANDES_APPROVER,COMMERCIAL,,ACCES,0,Validation des demandes d'accès du groupe (SortingHat)
+WH_COMMERCIAL_XS_USAGE,COMMERCIAL,,ACCES,0,Utilisation du warehouse WH_COMMERCIAL_XS
+WH_COMMERCIAL_TRANSFORM_ADMIN,COMMERCIAL,,ACCES,0,Utilisation et redimensionnement de WH_COMMERCIAL_TRANSFORM
+COMMERCIAL_USER,COMMERCIAL,USER,PROFIL,1,Profil user du groupe Commercial
+COMMERCIAL_MANAGER,COMMERCIAL,MANAGER,PROFIL,2,Profil manager du groupe Commercial
+COMMERCIAL_ANALYTICS_ENGINEER,COMMERCIAL,ANALYTICS_ENGINEER,PROFIL,3,Profil analytics engineer du groupe Commercial
+COMMERCIAL_DATA_ENGINEER,COMMERCIAL,DATA_ENGINEER,PROFIL,4,Profil data engineer du groupe Commercial
+OPS_REPORTING_R,OPS,,ACCES,0,Lecture des vues de reporting (données sensibles masquées)
+OPS_PREPARE_R,OPS,,ACCES,0,Lecture des tables préparées (couche TRANSFORM)
+OPS_TRANSFORM_RW,OPS,,ACCES,0,Création et modification des tables et vues TRANSFORM
+OPS_RAW_RW,OPS,,ACCES,0,Accès aux données brutes et à l'ingestion (RAW)
+OPS_PIPELINE_ADMIN,OPS,,ACCES,0,"Création des tâches planifiées, stages et pipes"
+OPS_DEMANDES_APPROVER,OPS,,ACCES,0,Validation des demandes d'accès du groupe (SortingHat)
+WH_OPS_XS_USAGE,OPS,,ACCES,0,Utilisation du warehouse WH_OPS_XS
+WH_OPS_TRANSFORM_ADMIN,OPS,,ACCES,0,Utilisation et redimensionnement de WH_OPS_TRANSFORM
+OPS_USER,OPS,USER,PROFIL,1,Profil user du groupe Opérations
+OPS_MANAGER,OPS,MANAGER,PROFIL,2,Profil manager du groupe Opérations
+OPS_ANALYTICS_ENGINEER,OPS,ANALYTICS_ENGINEER,PROFIL,3,Profil analytics engineer du groupe Opérations
+OPS_DATA_ENGINEER,OPS,DATA_ENGINEER,PROFIL,4,Profil data engineer du groupe Opérations
+MARKETING_REPORTING_R,MARKETING,,ACCES,0,Lecture des vues de reporting (données sensibles masquées)
+MARKETING_PREPARE_R,MARKETING,,ACCES,0,Lecture des tables préparées (couche TRANSFORM)
+MARKETING_TRANSFORM_RW,MARKETING,,ACCES,0,Création et modification des tables et vues TRANSFORM
+MARKETING_RAW_RW,MARKETING,,ACCES,0,Accès aux données brutes et à l'ingestion (RAW)
+MARKETING_PIPELINE_ADMIN,MARKETING,,ACCES,0,"Création des tâches planifiées, stages et pipes"
+MARKETING_DEMANDES_APPROVER,MARKETING,,ACCES,0,Validation des demandes d'accès du groupe (SortingHat)
+WH_MARKETING_XS_USAGE,MARKETING,,ACCES,0,Utilisation du warehouse WH_MARKETING_XS
+WH_MARKETING_TRANSFORM_ADMIN,MARKETING,,ACCES,0,Utilisation et redimensionnement de WH_MARKETING_TRANSFORM
+MARKETING_USER,MARKETING,USER,PROFIL,1,Profil user du groupe Marketing
+MARKETING_MANAGER,MARKETING,MANAGER,PROFIL,2,Profil manager du groupe Marketing
+MARKETING_ANALYTICS_ENGINEER,MARKETING,ANALYTICS_ENGINEER,PROFIL,3,Profil analytics engineer du groupe Marketing
+MARKETING_DATA_ENGINEER,MARKETING,DATA_ENGINEER,PROFIL,4,Profil data engineer du groupe Marketing
+RH_SALAIRES_NON_MASQUES,RH,,EXCEPTION,0,"Lecture des salaires non masqués (jamais dans un profil, toujours temporaire)"
+MARKETING_LEADS_NON_MASQUES,MARKETING,,EXCEPTION,0,"Lecture des emails prospects non masqués (jamais dans un profil, toujours temporaire)"
+ACCESS_ADMIN,DATA_PLATEFORME,,CENTRAL,0,Attribue et retire les rôles après validation ; consulte les métadonnées et l'audit
+SORTINGHAT_APP,DATA_PLATEFORME,,CENTRAL,0,Propriétaire de l'app SortingHat (droits du propriétaire)

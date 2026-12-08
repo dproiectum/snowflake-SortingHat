@@ -1,0 +1,17 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements-dev.txt
+      - name: SQL scripts and CSV files are up to date with the dataset
+        run: |
+          python donnees/generate_sql.py
+          git diff --exit-code sql/ donnees/csv/
+      - name: Decision engine - one test per variant
+        run: pytest -q

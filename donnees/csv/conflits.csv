@@ -1,0 +1,4 @@
+ROLE_A,ROLE_B,MOTIF
+ACCESS_ADMIN,*_DEMANDES_APPROVER,Séparation des tâches : exécuter les attributions et valider les demandes sont incompatibles
+COMMERCIAL_MANAGER,FINANCE_PREPARE_R,Séparation vente / facturation : le directeur commercial ne consulte pas les factures détaillées de ses propres ventes
+*_RAW_RW,*_SALAIRES_NON_MASQUES,Pas de cumul accès aux données brutes + salaires en clair (risque d'extraction massive)
