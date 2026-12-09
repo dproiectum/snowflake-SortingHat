@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="700" viewBox="0 0 1200 700" font-family="Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" role="img" xmlns:c2pa="http://c2pa.org/manifest">
+  <title>SortingHat - architecture</title>
+  <desc>GitHub holds SQL scripts, CSV seeds, app code, CI tests and backups. Snowflake clones the repo, loads the CSV through a stage and COPY INTO into GOV_DB, hosts business databases in RAW, TRANSFORM and REPORTING layers, roles and masking, warehouses per group, and runs the Streamlit app. A requester asks, the manager approves, ACCESS_ADMIN grants, an auditor reviews the log later.</desc>
+  <defs>
+    <marker id="ab" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="#1592c4" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="ad" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="#24292f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="ag" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="#d64545" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="ap" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L8 5L1 9" fill="none" stroke="#8b82d6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0.5" y="0.5" width="1199" height="699" rx="24" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="40" y="54" font-size="26" font-weight="700" fill="#111827">SortingHat <tspan fill="#6b7280" font-weight="500">· architecture</tspan></text>
+  <text x="40" y="82" font-size="14" fill="#6b7280">Gestion des accès par rôle sur Snowflake — GitHub est la source de vérité, le compte Snowflake est jetable</text>
+
+  <!-- ===================== Column 1 : GitHub ===================== -->
+  <rect x="40" y="110" width="270" height="500" rx="18" fill="#f6f8fa" stroke="#d0d7de"/>
+  <g transform="translate(60,128)" stroke="#24292f" stroke-width="2" fill="none">
+    <circle cx="6" cy="6" r="4"/><circle cx="6" cy="26" r="4"/><circle cx="22" cy="12" r="4"/>
+    <path d="M6 10V22M22 16C22 22 12 20 8 24"/>
+  </g>
+  <text x="96" y="140" font-size="17" font-weight="700" fill="#24292f">GitHub</text>
+  <text x="96" y="158" font-size="12" fill="#57606a">source de vérité</text>
+
+  <g font-size="13">
+    <rect x="60" y="180" width="230" height="64" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="78" y="206" font-weight="600" fill="#24292f">Scripts SQL</text>
+    <text x="78" y="226" font-size="12" fill="#57606a">rôles, warehouses, tables</text>
+
+    <rect x="60" y="260" width="230" height="64" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="78" y="286" font-weight="600" fill="#24292f">Données CSV</text>
+    <text x="78" y="306" font-size="12" fill="#57606a">11 seeds versionnés</text>
+
+    <rect x="60" y="340" width="230" height="64" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="78" y="366" font-weight="600" fill="#24292f">Code de l'app</text>
+    <text x="78" y="386" font-size="12" fill="#57606a">moteur de décision + pages</text>
+
+    <rect x="60" y="420" width="230" height="64" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+    <text x="78" y="446" font-weight="600" fill="#24292f">GitHub Actions</text>
+    <text x="78" y="466" font-size="12" fill="#57606a">17 tests à chaque push</text>
+
+    <rect x="60" y="500" width="230" height="64" rx="12" fill="#ffffff" stroke="#d0d7de" stroke-dasharray="5 4"/>
+    <text x="78" y="526" font-weight="600" fill="#24292f">Sauvegardes</text>
+    <text x="78" y="546" font-size="12" fill="#57606a">export de GOV_DB (.sql)</text>
+  </g>
+
+  <!-- ===================== Column 2 : Snowflake ===================== -->
+  <rect x="350" y="110" width="520" height="500" rx="18" fill="#eef8fd" stroke="#9fd8f0"/>
+  <g transform="translate(370,128)" fill="none" stroke="#1592c4" stroke-width="2" stroke-linejoin="round">
+    <path d="M8 26H26A7 7 0 0 0 25 12A9 9 0 0 0 8 10A8 8 0 0 0 8 26Z"/>
+  </g>
+  <text x="406" y="140" font-size="17" font-weight="700" fill="#0b4f6c">Snowflake</text>
+  <text x="406" y="158" font-size="12" fill="#3f7a93">compte d'essai, recréé en quelques minutes</text>
+
+  <!-- Row A : ingestion -->
+  <g font-size="13">
+    <rect x="370" y="180" width="150" height="64" rx="12" fill="#ffffff" stroke="#9fd8f0"/>
+    <text x="386" y="206" font-weight="600" fill="#0b4f6c">Dépôt Git</text>
+    <text x="386" y="226" font-size="12" fill="#3f7a93">clone + FETCH</text>
+
+    <rect x="535" y="180" width="150" height="64" rx="12" fill="#ffffff" stroke="#9fd8f0"/>
+    <text x="551" y="206" font-weight="600" fill="#0b4f6c">Stage</text>
+    <text x="551" y="226" font-size="12" fill="#3f7a93">DONNEES_CSV</text>
+
+    <rect x="700" y="180" width="150" height="64" rx="12" fill="#ffffff" stroke="#9fd8f0"/>
+    <text x="716" y="206" font-weight="600" fill="#0b4f6c">COPY INTO</text>
+    <text x="716" y="226" font-size="12" fill="#3f7a93">+ contrôle des lignes</text>
+  </g>
+  <line x1="520" y1="212" x2="533" y2="212" stroke="#1592c4" stroke-width="1.6" marker-end="url(#ab)"/>
+  <line x1="685" y1="212" x2="698" y2="212" stroke="#1592c4" stroke-width="1.6" marker-end="url(#ab)"/>
+
+  <!-- COPY INTO -> GOV_DB -->
+  <path d="M775 244V257H445V268" fill="none" stroke="#1592c4" stroke-width="1.6" marker-end="url(#ab)"/>
+
+  <!-- Row B : data + security -->
+  <g font-size="12">
+    <rect x="370" y="270" width="150" height="120" rx="12" fill="#ffffff" stroke="#9fd8f0"/>
+    <g transform="translate(386,284)" fill="none" stroke="#1592c4" stroke-width="1.6">
+      <ellipse cx="8" cy="4" rx="8" ry="3"/><path d="M0 4V16C0 18 16 18 16 16V4M0 10C0 12 16 12 16 10"/>
+    </g>
+    <text x="410" y="298" font-size="13" font-weight="600" fill="#0b4f6c">GOV_DB</text>
+    <text x="386" y="322" fill="#3f7a93">annuaire</text>
+    <text x="386" y="340" fill="#3f7a93">catalogue des objets</text>
+    <text x="386" y="358" fill="#3f7a93">demandes, décisions</text>
+    <text x="386" y="376" fill="#3f7a93">journal d'audit</text>
+
+    <rect x="535" y="270" width="150" height="120" rx="12" fill="#ffffff" stroke="#9fd8f0"/>
+    <text x="551" y="298" font-size="13" font-weight="600" fill="#0b4f6c">Bases métier</text>
+    <rect x="545" y="310" width="130" height="20" rx="10" fill="#f3e3d3"/>
+    <text x="610" y="324" text-anchor="middle" fill="#8a4b14" font-size="11" font-weight="600">RAW · bronze</text>
+    <rect x="545" y="335" width="130" height="20" rx="10" fill="#e9ecef"/>
+    <text x="610" y="349" text-anchor="middle" fill="#495057" font-size="11" font-weight="600">TRANSFORM · argent</text>
+    <rect x="545" y="360" width="130" height="20" rx="10" fill="#fbeec3"/>
+    <text x="610" y="374" text-anchor="middle" fill="#7a5a00" font-size="11" font-weight="600">REPORTING · or</text>
+
+    <rect x="700" y="270" width="150" height="120" rx="12" fill="#ffffff" stroke="#9fd8f0"/>
+    <g transform="translate(716,283)" fill="none" stroke="#1592c4" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M8 0L16 3V9C16 14 12 17 8 18C4 17 0 14 0 9V3Z"/>
+    </g>
+    <text x="740" y="298" font-size="13" font-weight="600" fill="#0b4f6c">Sécurité</text>
+    <text x="716" y="322" fill="#3f7a93">21 rôles de profil</text>
+    <text x="716" y="340" fill="#3f7a93">rôles d'accès</text>
+    <text x="716" y="358" fill="#3f7a93">tags + masquage</text>
+    <text x="716" y="376" fill="#3f7a93">séparation tâches</text>
+  </g>
+
+  <!-- GOV_DB -> App -->
+  <line x1="445" y1="390" x2="445" y2="406" stroke="#1592c4" stroke-width="1.6" marker-end="url(#ab)"/>
+
+  <!-- Row C : Streamlit app -->
+  <rect x="370" y="408" width="480" height="92" rx="14" fill="#fff1f1" stroke="#f3a5a5"/>
+  <g transform="translate(388,424)" fill="none" stroke="#d64545" stroke-width="1.8">
+    <rect x="0" y="0" width="24" height="18" rx="3"/><path d="M0 6H24"/>
+  </g>
+  <text x="424" y="438" font-size="15" font-weight="700" fill="#8f1f1f">App Streamlit · Gestion des accès</text>
+  <text x="388" y="464" font-size="12" fill="#a33a3a">Rôle propriétaire SORTINGHAT_APP · lit GOV_DB · enregistre les décisions</text>
+  <text x="388" y="482" font-size="12" fill="#a33a3a">Le Choixpeau propose le plus petit rôle · l'app n'exécute jamais de GRANT</text>
+
+  <!-- Row D : warehouses -->
+  <g font-size="13">
+    <rect x="370" y="516" width="150" height="64" rx="12" fill="#ffffff" stroke="#9fd8f0"/>
+    <text x="386" y="542" font-weight="600" fill="#0b4f6c">WH_GOV_XS</text>
+    <text x="386" y="562" font-size="12" fill="#3f7a93">app et chargement</text>
+
+    <rect x="535" y="516" width="150" height="64" rx="12" fill="#ffffff" stroke="#9fd8f0"/>
+    <text x="551" y="542" font-weight="600" fill="#0b4f6c">2 par groupe</text>
+    <text x="551" y="562" font-size="12" fill="#3f7a93">XS + transformation</text>
+
+    <rect x="700" y="516" width="150" height="64" rx="12" fill="#ffffff" stroke="#9fd8f0"/>
+    <text x="716" y="542" font-weight="600" fill="#0b4f6c">Refacturation</text>
+    <text x="716" y="562" font-size="12" fill="#3f7a93">plafond par groupe</text>
+  </g>
+
+  <!-- GitHub -> Snowflake -->
+  <line x1="290" y1="212" x2="368" y2="212" stroke="#24292f" stroke-width="1.8" marker-end="url(#ad)"/>
+  <text x="329" y="202" font-size="11" text-anchor="middle" fill="#57606a">clone</text>
+
+  <!-- Backup: app -> GitHub -->
+  <path d="M370 470H330V532H292" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ag)"/>
+  <text x="334" y="502" font-size="11" fill="#6b7280">export</text>
+
+  <!-- ===================== Column 3 : users ===================== -->
+  <rect x="910" y="110" width="250" height="500" rx="18" fill="#f8f7fc" stroke="#d6d1ee"/>
+  <g transform="translate(930,128)" fill="none" stroke="#5b4bb7" stroke-width="2">
+    <circle cx="10" cy="7" r="5"/><path d="M1 26C1 19 5 15 10 15C15 15 19 19 19 26"/>
+  </g>
+  <text x="962" y="140" font-size="17" font-weight="700" fill="#3c3489">Utilisateurs</text>
+  <text x="962" y="158" font-size="12" fill="#6a60b8">le circuit d'une demande</text>
+
+  <g font-size="13">
+    <rect x="930" y="180" width="210" height="64" rx="12" fill="#ffffff" stroke="#d6d1ee"/>
+    <circle cx="954" cy="212" r="12" fill="#ece9fb"/>
+    <text x="954" y="216" text-anchor="middle" font-size="12" font-weight="700" fill="#3c3489">1</text>
+    <text x="976" y="206" font-weight="600" fill="#3c3489">Demandeur</text>
+    <text x="976" y="226" font-size="12" fill="#6a60b8">Marie : demande l'accès</text>
+    <rect x="930" y="260" width="210" height="64" rx="12" fill="#ffffff" stroke="#d6d1ee"/>
+    <circle cx="954" cy="292" r="12" fill="#ece9fb"/>
+    <text x="954" y="296" text-anchor="middle" font-size="12" font-weight="700" fill="#3c3489">2</text>
+    <text x="976" y="286" font-weight="600" fill="#3c3489">Manager · data owner</text>
+    <text x="976" y="306" font-size="12" fill="#6a60b8">David : valide le besoin</text>
+    <rect x="930" y="340" width="210" height="64" rx="12" fill="#ffffff" stroke="#d6d1ee"/>
+    <circle cx="954" cy="372" r="12" fill="#ece9fb"/>
+    <text x="954" y="376" text-anchor="middle" font-size="12" font-weight="700" fill="#3c3489">3</text>
+    <text x="976" y="366" font-weight="600" fill="#3c3489">ACCESS_ADMIN</text>
+    <text x="976" y="386" font-size="12" fill="#6a60b8">Lucas : donne l'accès</text>
+    <line x1="1035" y1="244" x2="1035" y2="257" stroke="#8b82d6" stroke-width="1.4" marker-end="url(#ap)"/>
+    <line x1="1035" y1="324" x2="1035" y2="337" stroke="#8b82d6" stroke-width="1.4" marker-end="url(#ap)"/>
+    <line x1="930" y1="440" x2="1140" y2="440" stroke="#d6d1ee" stroke-dasharray="4 4"/>
+    <text x="1035" y="462" text-anchor="middle" font-size="12" fill="#6a60b8">plus tard, contrôle a posteriori</text>
+    <rect x="930" y="478" width="210" height="64" rx="12" fill="#ffffff" stroke="#d6d1ee" stroke-dasharray="5 4"/>
+    <circle cx="954" cy="510" r="12" fill="#ece9fb"/>
+    <text x="954" y="514" text-anchor="middle" font-size="12" font-weight="700" fill="#3c3489">4</text>
+    <text x="976" y="504" font-weight="600" fill="#3c3489">Auditeur</text>
+    <text x="976" y="524" font-size="12" fill="#6a60b8">Céline : relit le journal</text>
+  </g>
+
+  <!-- App -> users -->
+  <path d="M850 454H908" fill="none" stroke="#d64545" stroke-width="1.8" marker-end="url(#ar)"/>
+
+  <!-- Legend -->
+  <g font-size="12" fill="#6b7280">
+    <line x1="40" y1="650" x2="72" y2="650" stroke="#1592c4" stroke-width="1.6" marker-end="url(#ab)"/>
+    <text x="80" y="654">flux principal</text>
+    <line x1="190" y1="650" x2="222" y2="650" stroke="#6b7280" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#ag)"/>
+    <text x="230" y="654">sauvegarde avant la fin d'un compte d'essai</text>
+    <text x="1160" y="654" text-anchor="end">Entreprise et données fictives · SecuriHome</text>
+  </g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTphZWM1YjBhNS1kMzQzLTQ4N2ItYjExOS0wZTY0NDUzY2MyOGEAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaJo4Clze1lB5B0Sxb1OcFtoAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDowMzNiYmQ3Zi05YTlkLTRlNjYtODYwMS1mNjE1OTg2MjNjNmRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoYaZf1jlnq2vpf8aihMztlAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggIuFRXOs4ZFVtGgdzIBbtTVQmByjhqp1C0Q4uHOoZzlikZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaOeVQHphhpiTAcxpt7VNolQAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIFLNq2e3UJ6oPWRV7fhTdixIVWkjgWsLktDc2776M/WKZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTSUZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmFlYzViMGE1LWQzNDMtNDg3Yi1iMTE5LTBlNjQ0NTNjYzI4YS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmY3YjVlY2M1LTk4ZTQtNGE1OC04NzBmLTU5ODMxYjM0YmNiOHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAi4VFc6zhkVW0aB3MgFu1NVCYHKOGqnULRDi4c6hnOWKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggGHwjeP7wbOHogBwvStkMhRBSVZ7VULzYQGMmgLybRTGiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg5M8OjZDOqZlN3ZLcC9uePNb1nKD5288UlP/o2ogSDaV0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQOn9WUp+7i1Y2gjfLuH7NOEHDDigwjpNfLrBQRE1XO9/5coGSbn6KjloCjC4HQPrRZRI01a2qR3SiFAK/LZ9pNw=</c2pa:manifest></metadata></svg>

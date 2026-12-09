@@ -19,7 +19,7 @@ Le projet reproduit de bout en bout, avec une **entreprise entièrement fictive*
 
 ## Architecture
 
-![Architecture de SortingHat](docs/img/architecture.svg)
+![Architecture de SortingHat](docs/img/architecture_fr.svg)
 
 ## Le dashboard
 
