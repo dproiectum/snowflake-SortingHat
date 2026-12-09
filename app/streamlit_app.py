@@ -278,12 +278,15 @@ def chart(df, x, y, color, kind="bar", height=300):
     base = alt.Chart(df)
     mark = base.mark_bar() if kind == "bar" else base.mark_line(point=True)
     x_enc = (alt.X(f"{x}:N", title=None, axis=alt.Axis(labelAngle=0)) if kind == "bar"
-             else alt.X(f"{x}:T", title=None))
+             else alt.X(f"{x}:T", title=None,
+                        axis=alt.Axis(format="%d/%m", labelAngle=0, labelPadding=8,
+                                      labelOverlap=True, tickCount=12)))
     enc = mark.encode(x=x_enc,
                       y=alt.Y(f"{y}:Q", title=None, stack=True if kind == "bar" else None),
                       color=alt.Color(f"{color}:N", title=None),
                       tooltip=[x, color, y])
-    st.altair_chart(enc.properties(height=height), use_container_width=True)
+    st.altair_chart(enc.properties(height=height, padding={"left": 5, "right": 5, "top": 5, "bottom": 25}),
+                    use_container_width=True)
 
 
 def show_df(df, **kw):
