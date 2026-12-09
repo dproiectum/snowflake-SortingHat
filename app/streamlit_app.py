@@ -851,9 +851,8 @@ def page_costs(t):
     for col, (_, r) in zip(k, tot.iterrows()):
         col.metric(r["GROUPE"], f"{r['COUT_USD']:,.0f} $", f"{r['CREDITS_USED']:.1f} crédits", delta_color="off")
     chart(by, "GROUPE", "COUT_USD", "TYPE", height=320)
-    daily = m.groupby([m["START_TIME"].dt.date, "GROUPE"], as_index=False)["COUT_USD"].sum()
-    daily.columns = ["JOUR", "GROUPE", "COUT_USD"]
-    daily["JOUR"] = pd.to_datetime(daily["JOUR"])
+    m["JOUR"] = pd.to_datetime(m["START_TIME"]).dt.normalize()
+    daily = m.groupby(["JOUR", "GROUPE"], as_index=False)["COUT_USD"].sum()
     chart(daily, "JOUR", "COUT_USD", "GROUPE", kind="line", height=280)
     st.caption("Source : WAREHOUSE_METERING_HISTORY (copie simulée de SNOWFLAKE.ACCOUNT_USAGE). "
                "Un plafond mensuel de crédits par groupe (resource monitor) suspend les warehouses en cas de dépassement.")
