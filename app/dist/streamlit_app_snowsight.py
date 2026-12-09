@@ -698,7 +698,9 @@ def chart(df, x, y, color, kind="bar", height=300):
     import altair as alt
     base = alt.Chart(df)
     mark = base.mark_bar() if kind == "bar" else base.mark_line(point=True)
-    enc = mark.encode(x=alt.X(f"{x}:N" if kind == "bar" else f"{x}:T", title=None),
+    x_enc = (alt.X(f"{x}:N", title=None, axis=alt.Axis(labelAngle=0)) if kind == "bar"
+             else alt.X(f"{x}:T", title=None))
+    enc = mark.encode(x=x_enc,
                       y=alt.Y(f"{y}:Q", title=None, stack=True if kind == "bar" else None),
                       color=alt.Color(f"{color}:N", title=None),
                       tooltip=[x, color, y])
@@ -810,6 +812,9 @@ def page_overview(t):
     pending = dd[dd["STATUT"].isin(["NOUVELLE", "EN_ATTENTE"]) | ((dd["STATUT"] == "APPROUVEE") & dd["EXECUTANT_ID"].isna())]
     soon = act[act["EXPIRES_ON"].notna() & (act["EXPIRES_ON"] <= n + pd.Timedelta(days=7))]
 
+    roles_section(t, act)
+
+    st.subheader("Tableau de bord")
     c = st.columns(5)
     c[0].metric("Employés actifs", int((emp["STATUT"] == "ACTIF").sum()), help="Annuaire synchronisé depuis le SIRH")
     c[1].metric("Attributions actives", len(act), help="Rôles attribués à des personnes, ni retirés ni expirés")
@@ -824,6 +829,7 @@ def page_overview(t):
         m = act.merge(roles, left_on="ROLE", right_on="ROLE_NAME", how="left")
         prof = m[m["TYPE_ROLE"] == "PROFIL"].groupby(["GROUPE", "PROFIL"]).size().reset_index(name="PERSONNES")
         prof["GROUPE"] = prof["GROUPE"].map(GROUP_LABELS)
+        prof["PROFIL"] = prof["PROFIL"].map(PROFILE_LABELS).fillna(prof["PROFIL"])
         chart(prof, "GROUPE", "PERSONNES", "PROFIL", height=300)
         st.caption("Rôles de profil attribués, par groupe. Les data engineers de Data Plateforme apparaissent dans "
                    "les groupes pour lesquels ils travaillent (refacturation).")
@@ -837,7 +843,6 @@ def page_overview(t):
                         unsafe_allow_html=True)
         st.button("Voir toutes les anomalies →", on_click=go_to, args=("🚨 Anomalies",))
 
-    roles_section(t, act)
 
     st.subheader("Le parcours d'une demande")
     st.markdown(
