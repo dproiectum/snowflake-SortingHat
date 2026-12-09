@@ -676,8 +676,47 @@ def object_picker(t, label="Objet", key=None, default=None):
     return st.selectbox(label, opts, index=idx, format_func=lambda x: labels[x], key=key)
 
 
+# --- Compatibility with older Streamlit versions (Streamlit in Snowflake may run an old one) ---
+_CC = getattr(st, "column_config", None)
+
+
+def col_date(label, fmt="DD/MM/YYYY"):
+    return _CC.DatetimeColumn(label, format=fmt) if _CC else label
+
+
+def col_check(label):
+    return _CC.CheckboxColumn(label) if _CC else label
+
+
+def rerun():
+    (getattr(st, "rerun", None) or st.experimental_rerun)()
+
+
+def divider():
+    (getattr(st, "divider", None) or (lambda: st.markdown("---")))()
+
+
+def chart(df, x, y, color, kind="bar", height=300):
+    """Grouped chart that works on every Streamlit version (Altair ships with Streamlit)."""
+    import altair as alt
+    base = alt.Chart(df)
+    mark = base.mark_bar() if kind == "bar" else base.mark_line(point=True)
+    enc = mark.encode(x=alt.X(f"{x}:N" if kind == "bar" else f"{x}:T", title=None),
+                      y=alt.Y(f"{y}:Q", title=None, stack=True if kind == "bar" else None),
+                      color=alt.Color(f"{color}:N", title=None),
+                      tooltip=[x, color, y])
+    st.altair_chart(enc.properties(height=height), use_container_width=True)
+
+
 def show_df(df, **kw):
-    st.dataframe(df, hide_index=True, use_container_width=True, **kw)
+    cfg = kw.pop("column_config", None)
+    try:
+        if _CC and cfg:
+            st.dataframe(df, hide_index=True, use_container_width=True, column_config=cfg, **kw)
+        else:
+            st.dataframe(df, hide_index=True, use_container_width=True, **kw)
+    except TypeError:  # very old Streamlit: no hide_index / column_config
+        st.dataframe(df.reset_index(drop=True), use_container_width=True)
 
 
 def go_to(page: str, **state):
@@ -714,7 +753,7 @@ def page_overview(t):
         m = act.merge(roles, left_on="ROLE", right_on="ROLE_NAME", how="left")
         prof = m[m["TYPE_ROLE"] == "PROFIL"].groupby(["GROUPE", "PROFIL"]).size().reset_index(name="PERSONNES")
         prof["GROUPE"] = prof["GROUPE"].map(GROUP_LABELS)
-        st.bar_chart(prof, x="GROUPE", y="PERSONNES", color="PROFIL", height=300)
+        chart(prof, "GROUPE", "PERSONNES", "PROFIL", height=300)
         st.caption("Rôles de profil attribués, par groupe. Les data engineers de Data Plateforme apparaissent dans "
                    "les groupes pour lesquels ils travaillent (refacturation).")
     with right:
@@ -775,10 +814,10 @@ def page_person(t):
             d["HORS_EQUIPE"] = (d["GROUPE"] != GROUP_LABELS.get(e["GROUPE"])) & (d["TYPE_ROLE"] == "PROFIL")
             show_df(d[["ROLE", "TYPE_ROLE", "GROUPE", "ATTRIBUE_PAR", "ATTRIBUE_LE", "EXPIRE_LE", "DERNIER_USAGE", "HORS_EQUIPE"]],
                     column_config={
-                        "ATTRIBUE_LE": st.column_config.DatetimeColumn("Attribué le", format="DD/MM/YYYY"),
-                        "EXPIRE_LE": st.column_config.DatetimeColumn("Expire le", format="DD/MM/YYYY"),
-                        "DERNIER_USAGE": st.column_config.DatetimeColumn("Dernier usage", format="DD/MM/YYYY"),
-                        "HORS_EQUIPE": st.column_config.CheckboxColumn("Hors équipe")})
+                        "ATTRIBUE_LE": col_date("Attribué le", "DD/MM/YYYY"),
+                        "EXPIRE_LE": col_date("Expire le", "DD/MM/YYYY"),
+                        "DERNIER_USAGE": col_date("Dernier usage", "DD/MM/YYYY"),
+                        "HORS_EQUIPE": col_check("Hors équipe")})
             with st.expander("Rôles hérités (hiérarchie)"):
                 show_df(roles[roles["ORIGINE"] == "Hérité"][["ROLE", "VIA", "TYPE_ROLE", "GROUPE"]])
     with tabs[1]:
@@ -803,7 +842,7 @@ def page_person(t):
             h["EXECUTANT"] = h["EXECUTANT_ID"].map(nm)
             show_df(h[["DEMANDE_ID", "DATE_CREATION", "OBJET", "STATUT", "ROLE_PROPOSE", "REGLE_APPLIQUEE",
                        "VALIDATEUR", "EXECUTANT", "MOTIF_D"]].rename(columns={"MOTIF_D": "MOTIF_DECISION"}),
-                    column_config={"DATE_CREATION": st.column_config.DatetimeColumn("Créée le", format="DD/MM/YYYY")})
+                    column_config={"DATE_CREATION": col_date("Créée le", "DD/MM/YYYY")})
 
 
 def page_object(t):
@@ -836,7 +875,7 @@ def page_object(t):
             st.warning("Aucun rôle ne couvre cet objet (variante C) : un rôle d'accès doit être créé avec le data owner.")
         else:
             show_df(cov[["ROLE", "TYPE_ROLE", "PROFIL", "DIRECT", "VIA", "PRIVILEGES"]],
-                    column_config={"DIRECT": st.column_config.CheckboxColumn("Droit direct"),
+                    column_config={"DIRECT": col_check("Droit direct"),
                                    "VIA": "Hérite de"})
             st.caption("Le Choixpeau propose toujours le plus petit rôle de cette liste qui suffit au besoin.")
     with tabs[1]:
@@ -846,8 +885,8 @@ def page_object(t):
             p = people.copy()
             p["GROUPE"] = p["GROUPE"].map(GROUP_LABELS)
             show_df(p, column_config={
-                "EXPIRES_ON": st.column_config.DatetimeColumn("Expire le", format="DD/MM/YYYY"),
-                "LAST_USED_ON": st.column_config.DatetimeColumn("Dernier usage", format="DD/MM/YYYY")})
+                "EXPIRES_ON": col_date("Expire le", "DD/MM/YYYY"),
+                "LAST_USED_ON": col_date("Dernier usage", "DD/MM/YYYY")})
     with tabs[2]:
         d = t["DEMANDES"][t["DEMANDES"]["OBJET"] == obj].copy()
         if d.empty:
@@ -954,7 +993,7 @@ def page_choixpeau(t):
         journal(t, None, "PROPOSITION_MOTEUR", res["obj"],
                 f"{d.decision} {d.role_propose or ''} (règle {d.regle}, variante {d.variante})", did)
         st.session_state["ch_saved"] = did
-        st.rerun()
+        rerun()
 
 
 def _approvals(t, demande_id) -> set:
@@ -997,13 +1036,13 @@ def page_validation(t):
                     ts = datetime.now().replace(microsecond=0)
                     update("DEMANDES", {"STATUT": "APPROUVEE", "DATE_MAJ": ts}, {"DEMANDE_ID": r["DEMANDE_ID"]})
                     update("DECISIONS", {"DATE_DECISION": ts}, {"DEMANDE_ID": r["DEMANDE_ID"]})
-                st.rerun()
+                rerun()
             if c[1].button("Refuser", key=f"r_{r['DEMANDE_ID']}"):
                 ts = datetime.now().replace(microsecond=0)
                 update("DEMANDES", {"STATUT": "REFUSEE", "DATE_MAJ": ts}, {"DEMANDE_ID": r["DEMANDE_ID"]})
                 update("DECISIONS", {"DECISION": "REFUSER", "MOTIF": comment, "DATE_DECISION": ts}, {"DEMANDE_ID": r["DEMANDE_ID"]})
                 journal(load(), me, "DEMANDE_REFUSEE", r["OBJET"], comment, r["DEMANDE_ID"], decide_par=me)
-                st.rerun()
+                rerun()
 
     st.subheader("Toutes les demandes")
     d = dem.copy()
@@ -1012,7 +1051,7 @@ def page_validation(t):
     d["EXECUTANT"] = d["EXECUTANT_ID"].map(nm)
     show_df(d.sort_values("DATE_CREATION", ascending=False)[
         ["DEMANDE_ID", "DATE_CREATION", "DEMANDEUR", "OBJET", "STATUT", "ROLE_PROPOSE", "REGLE_APPLIQUEE", "VALIDATEUR", "EXECUTANT"]],
-        column_config={"DATE_CREATION": st.column_config.DatetimeColumn("Créée le", format="DD/MM/YYYY")})
+        column_config={"DATE_CREATION": col_date("Créée le", "DD/MM/YYYY")})
 
 
 def page_execution(t):
@@ -1053,7 +1092,7 @@ def page_execution(t):
                 update("DECISIONS", {"EXECUTANT_ID": me}, {"DEMANDE_ID": r["DEMANDE_ID"]})
                 journal(load(), me, "ROLE_ATTRIBUE", f"{r['ROLE_PROPOSE']} -> {e['LOGIN']}", sql, r["DEMANDE_ID"],
                         decide_par=r["VALIDATEUR_ID"], execute_par=me)
-                st.rerun()
+                rerun()
 
     st.subheader("Retraits recommandés")
     anomalies = detect_anomalies(t, n)
@@ -1071,7 +1110,7 @@ def page_execution(t):
             update("ACCES_TEMPORAIRES", {"STATUT": "RETIRE"}, {"EMPLOYE_ID": e["EMPLOYE_ID"], "ROLE": a["ROLE"]})
             journal(load(), me, "ROLE_RETIRE", f"{a['ROLE']} -> {a['LOGIN']}", f"{a['TYPE']} : REVOKE ROLE {a['ROLE']} FROM USER \"{a['LOGIN']}\"",
                     execute_par=me)
-            st.rerun()
+            rerun()
 
 
 def page_temporary(t):
@@ -1101,8 +1140,8 @@ def page_temporary(t):
         return "Actif"
     tmp["ETAT"] = tmp.apply(status, axis=1)
     show_df(tmp.sort_values("DATE_FIN")[["PERSONNE", "ROLE", "DATE_DEBUT", "DATE_FIN", "JOURS_RESTANTS", "ETAT", "DEMANDE_ID"]],
-            column_config={"DATE_DEBUT": st.column_config.DatetimeColumn("Début", format="DD/MM/YYYY"),
-                           "DATE_FIN": st.column_config.DatetimeColumn("Fin", format="DD/MM/YYYY")})
+            column_config={"DATE_DEBUT": col_date("Début", "DD/MM/YYYY"),
+                           "DATE_FIN": col_date("Fin", "DD/MM/YYYY")})
 
     st.subheader("Contrôle quotidien : table ACCES_TEMPORAIRES vs attributions réelles")
     if flagged.empty:
@@ -1152,10 +1191,11 @@ def page_costs(t):
     k = st.columns(len(tot))
     for col, (_, r) in zip(k, tot.iterrows()):
         col.metric(r["GROUPE"], f"{r['COUT_USD']:,.0f} $", f"{r['CREDITS_USED']:.1f} crédits", delta_color="off")
-    st.bar_chart(by, x="GROUPE", y="COUT_USD", color="TYPE", height=320)
+    chart(by, "GROUPE", "COUT_USD", "TYPE", height=320)
     daily = m.groupby([m["START_TIME"].dt.date, "GROUPE"], as_index=False)["COUT_USD"].sum()
     daily.columns = ["JOUR", "GROUPE", "COUT_USD"]
-    st.line_chart(daily, x="JOUR", y="COUT_USD", color="GROUPE", height=280)
+    daily["JOUR"] = pd.to_datetime(daily["JOUR"])
+    chart(daily, "JOUR", "COUT_USD", "GROUPE", kind="line", height=280)
     st.caption("Source : WAREHOUSE_METERING_HISTORY (copie simulée de SNOWFLAKE.ACCOUNT_USAGE). "
                "Un plafond mensuel de crédits par groupe (resource monitor) suspend les warehouses en cas de dépassement.")
 
@@ -1172,7 +1212,7 @@ def page_audit(t):
     sel = st.multiselect("Actions", acts, default=acts)
     show_df(j[j["ACTION"].isin(sel)].sort_values("HORODATAGE", ascending=False)[
         ["HORODATAGE", "ACTEUR", "ACTION", "CIBLE", "DETAIL", "DECIDE_PAR", "EXECUTE_PAR", "DEMANDE_ID"]],
-        column_config={"HORODATAGE": st.column_config.DatetimeColumn("Quand", format="DD/MM/YYYY HH:mm")})
+        column_config={"HORODATAGE": col_date("Quand", "DD/MM/YYYY HH:mm")})
 
 
 def page_backup(t):
@@ -1221,12 +1261,12 @@ def main():
         if "page" not in st.session_state:
             st.session_state["page"] = list(PAGES)[0]
         page = st.radio("Navigation", list(PAGES), key="page", label_visibility="collapsed")
-        st.divider()
+        divider()
         st.caption(("❄️ Connecté à Snowflake (GOV_DB)" if MODE == "snowflake" else "💻 Mode démo local")
                    + f"  \n📅 {now():%d/%m/%Y}  \n🏠 SecuriHome — entreprise et données fictives")
         if MODE == "snowflake" and st.button("↻ Recharger les données"):
             st.cache_data.clear()
-            st.rerun()
+            rerun()
     PAGES[page](t)
 
 

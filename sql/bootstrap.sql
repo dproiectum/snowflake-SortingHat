@@ -3,7 +3,9 @@
 -- Rebuild EVERYTHING on a brand-new Snowflake account, straight from GitHub.
 --
 --   Repo: https://github.com/dproiectum/snowflake-SortingHat (must stay public).
---   1. Paste this file in a Snowsight SQL worksheet, then "Run All".
+--   1. Paste this file in a Snowsight SQL worksheet, SELECT ALL (Ctrl+A / Cmd+A),
+--      then Run (Ctrl+Enter). In Workspaces, Run without a selection only runs
+--      the statement under the cursor.
 --   2. Optional: restore a backup (section 5).
 --
 -- Snowflake = disposable compute. GitHub = source of truth. Nothing is lost
@@ -50,12 +52,13 @@ EXECUTE IMMEDIATE FROM @GOV_DB.APP.SORTINGHAT_REPO/branches/main/sql/06_account_
 USE ROLE SYSADMIN;
 GRANT READ ON GIT REPOSITORY GOV_DB.APP.SORTINGHAT_REPO TO ROLE SORTINGHAT_APP;
 USE ROLE SORTINGHAT_APP;
-CREATE OR REPLACE STREAMLIT GOV_DB.APP.SORTINGHAT
+DROP STREAMLIT IF EXISTS GOV_DB.APP.SORTINGHAT;
+CREATE STREAMLIT GOV_DB.APP.SORTINGHAT
     FROM @GOV_DB.APP.SORTINGHAT_REPO/branches/main/app/
     MAIN_FILE = 'streamlit_app.py'
+    RUNTIME_NAME = 'SYSTEM$WAREHOUSE_RUNTIME'   -- else some accounts default to containers (pyproject.toml)
     QUERY_WAREHOUSE = WH_GOV_XS
     TITLE = 'SortingHat';
-ALTER STREAMLIT GOV_DB.APP.SORTINGHAT ADD LIVE VERSION FROM LAST;
 
 -- 5. (Optional) Restore a backup downloaded from the app (page "Sauvegarde")
 --    and committed in the repo under sauvegardes/ :
@@ -64,4 +67,4 @@ ALTER STREAMLIT GOV_DB.APP.SORTINGHAT ADD LIVE VERSION FROM LAST;
 -- EXECUTE IMMEDIATE FROM @GOV_DB.APP.SORTINGHAT_REPO/branches/main/sauvegardes/gov_db_AAAAMMJJ.sql;
 
 -- Done: Projects -> Streamlit -> SORTINGHAT (with role SORTINGHAT_APP).
--- After a code change pushed to GitHub: re-run section 2 (FETCH) and section 4.
+-- After a code change pushed to GitHub: run sql/mise_a_jour_app.sql.

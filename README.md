@@ -133,7 +133,8 @@ snowflake-SortingHat/
 │   ├── 05_security.sql         # sensitivity tags, masking policies, exception roles
 │   ├── 06_account_admin.sql    # MANAGE GRANTS, credit caps per group
 │   ├── manuel_partie1/2.sql    # manual install in two worksheets (before / after CSV upload)
-│   └── bootstrap.sql           # new account <- GitHub, in one run
+│   ├── bootstrap.sql           # new account <- GitHub, in one run
+│   └── mise_a_jour_app.sql     # redeploy the app after a push
 ├── donnees/
 │   ├── csv/                    # the data: one CSV per governance table
 │   ├── securihome.py           # fictitious dataset - single source of truth

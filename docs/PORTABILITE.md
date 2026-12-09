@@ -21,7 +21,7 @@ Rien n'est attaché à un compte : aucun identifiant de compte, aucun mot de pas
 ## Sur le nouveau compte (10 min)
 
 1. Créer l'essai : édition **Enterprise**, AWS, même région que d'habitude.
-2. Coller `sql/bootstrap.sql` dans une feuille SQL (il pointe déjà vers `dproiectum/snowflake-SortingHat`), **Run All**.
+2. Coller `sql/bootstrap.sql` dans une feuille SQL (il pointe déjà vers `dproiectum/snowflake-SortingHat`), tout sélectionner (`Ctrl+A`) puis **Run**.
    *Pour un autre projet : changer l'adresse du dépôt aux 2 endroits indiqués.*
    - Le script relie Snowflake au dépôt GitHub public, lance tous les scripts, puis crée l'app Streamlit.
 3. Pour restaurer l'état : décommenter la section 5 avec le nom de la sauvegarde.

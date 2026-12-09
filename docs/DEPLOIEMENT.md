@@ -22,15 +22,18 @@ L'app s'ouvre dans le navigateur, en **mode démo local**, avec les mêmes donn�
 
 ## 2. Créer les objets et charger les données (10 min)
 
+> ⚠️ **Important dans Snowsight (Workspaces)** : le bouton **Run** n'exécute que l'instruction sous le curseur.
+> Pour lancer un script entier, **sélectionnez tout** (`Ctrl+A`, ou `Cmd+A` sur Mac), **puis** cliquez sur **Run**.
+
 > **Méthode rapide, une fois le dépôt publié sur GitHub** : `sql/bootstrap.sql` fait les étapes 2 et 3 d'un coup,
 > directement depuis GitHub, y compris la copie des CSV (voir `docs/PORTABILITE.md`). La méthode manuelle ci-dessous marche toujours.
 
-**2a. Les objets** : dans Snowsight, **Projects → Workspaces** (ou *Worksheets*) → nouveau fichier **SQL**, coller `sql/manuel_partie1.sql`, puis **Run All** (`Ctrl + Shift + Entrée`).
+**2a. Les objets** : dans Snowsight, **Projects → Workspaces** (ou *Worksheets*) → nouveau fichier **SQL**, coller `sql/manuel_partie1.sql`, puis **tout sélectionner** (`Ctrl+A`) puis **Run** (`Ctrl + Entrée`).
 Cela crée les rôles, les warehouses, les tables, et le stage d'arrivée des fichiers `GOV_DB.CHARGEMENT.DONNEES_CSV`.
 
 **2b. Les fichiers** : **Data → Databases → GOV_DB → CHARGEMENT → Stages → DONNEES_CSV → + Files**, puis sélectionner les 11 fichiers du dossier `donnees/csv/` et cliquer sur **Upload**.
 
-**2c. Le chargement** : nouvelle feuille SQL, coller `sql/manuel_partie2.sql`, puis **Run All**.
+**2c. Le chargement** : nouvelle feuille SQL, coller `sql/manuel_partie2.sql`, puis **tout sélectionner** (`Ctrl+A`) et **Run**.
 Le script fait `COPY INTO` de chaque fichier, décale les dates au jour du chargement, génère les données métier, pose le masquage et les plafonds de crédits.
 
 **Vérifier** : à la fin du chargement, le tableau de contrôle doit afficher `LOADED = EXPECTED` pour les 11 tables. Puis :
@@ -43,6 +46,8 @@ SHOW ROLES LIKE '%_USER';                               -- RH_USER, FINANCE_USER
 En cas d'erreur : copiez le message **et** la ligne concernée, et envoyez-les-moi.
 
 ## 3. Créer l'app Streamlit (10 min)
+
+> **Méthode rapide** : `sql/mise_a_jour_app.sql` crée (ou recrée) l'app depuis GitHub. C'est aussi lui qu'on relance après chaque modification du code poussée sur GitHub.
 
 1. En haut à gauche de Snowsight, changer de rôle : **SORTINGHAT_APP**.
    *(Si le rôle n'apparaît pas : `USE ROLE SECURITYADMIN; GRANT ROLE SORTINGHAT_APP TO USER "<votre_utilisateur>";`)*
