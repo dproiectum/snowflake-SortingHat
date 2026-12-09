@@ -17,6 +17,10 @@ Comme le Choixpeau de Poudlard : il regarde qui tu es et te place dans le bon r�
 
 Le projet reproduit de bout en bout, avec une **entreprise entièrement fictive** (*SecuriHome*, télésurveillance), un processus observé sur une plateforme Snowflake + Power BI en entreprise.
 
+## Architecture
+
+![Architecture de SortingHat](docs/img/architecture.svg)
+
 ## Le dashboard
 
 | Page | Question |

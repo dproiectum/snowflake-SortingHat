@@ -3,7 +3,7 @@ ORDRE,CODE,QUESTION,DECISION,ACTIVE
 2,DEJA_COUVERT,A-t-elle déjà un rôle qui couvre l'objet ?,Fermeture : expliquer quel rôle utiliser,TRUE
 3,CONFLIT,Le rôle proposé crée-t-il un conflit avec un rôle actuel ?,"Refus, ou alternative réduite",TRUE
 4,AUTO_VALIDATION,Le demandeur est-il aussi le validateur prévu ?,Validation par un autre responsable,TRUE
-5,DONNEES_PERSONNELLES,L'objet contient-il des données personnelles non masquées ?,"Double validation (manager + sécurité), accès temporaire obligatoire",TRUE
+5,DONNEES_PERSONNELLES,L'objet contient-il des données personnelles non masquées ?,"Validation du data owner, accès temporaire obligatoire (14 jours par défaut)",TRUE
 6,MEME_GROUPE,Le rôle est-il dans le groupe de la personne ?,Validation du manager du groupe,TRUE
 7,AUTRE_GROUPE,Sinon,Validation du manager du groupe propriétaire de l'objet,TRUE
 8,PONCTUEL,Le besoin est-il ponctuel ?,Date de fin obligatoire,TRUE

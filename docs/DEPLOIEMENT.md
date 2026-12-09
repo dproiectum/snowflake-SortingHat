@@ -39,7 +39,7 @@ Le script fait `COPY INTO` de chaque fichier, décale les dates au jour du charg
 **Vérifier** : à la fin du chargement, le tableau de contrôle doit afficher `LOADED = EXPECTED` pour les 11 tables. Puis :
 
 ```sql
-SELECT COUNT(*) FROM GOV_DB.ANNUAIRE.EMPLOYES;          -- 56
+SELECT COUNT(*) FROM GOV_DB.ANNUAIRE.EMPLOYES;          -- 55
 SHOW ROLES LIKE '%_USER';                               -- RH_USER, FINANCE_USER...
 ```
 

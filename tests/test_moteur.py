@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT / "app"), str(ROOT / "donnees")]
 
 from moteur import active_grants, decide, detect_anomalies, effective_access, roles_for_object  # noqa: E402
-from securihome import to_frames  # noqa: E402
+from securihome import build_dataset, to_frames  # noqa: E402
 
 NOW = pd.Timestamp.now().floor("s")
 
@@ -19,10 +19,17 @@ def t():
     return to_frames(NOW.date())
 
 
+def eid(t, login):
+    return t["EMPLOYES"].set_index("LOGIN").loc[login, "EMPLOYE_ID"]
+
+
+ANOMALIES = build_dataset()["_anomalies"]
+
+
 def test_reference_case_A(t):
     d = decide(t, "marie.dupont", "RH_DB.REPORTING.V_ABSENCES", NOW)
     assert (d.decision, d.role_propose, d.regle) == ("ACCORDER", "RH_USER", 6)
-    assert d.validateur_id == "E003"  # Paul Martin, data owner RH
+    assert d.validateur_id == eid(t, "david.martin")  # data owner RH
 
 
 def test_B_no_manager_profile_for_a_prepared_table(t):
@@ -38,7 +45,7 @@ def test_C_no_role_covers_the_object(t):
 
 def test_D_other_group_validated_by_its_owner_and_temporary(t):
     d = decide(t, "marie.dupont", "COMMERCIAL_DB.REPORTING.V_CONTRATS_SIGNES", NOW)
-    assert d.role_propose == "COMMERCIAL_USER" and d.validateur_id == "E005" and d.regle == 7
+    assert d.role_propose == "COMMERCIAL_USER" and d.validateur_id == eid(t, "julien.petit") and d.regle == 7
     assert d.duree_jours
 
 
@@ -47,9 +54,10 @@ def test_E_conflict_refused_with_alternative(t):
     assert d.decision == "REFUSER" and d.regle == 3 and "V_BUDGET" in (d.alternative or "")
 
 
-def test_F_unmasked_personal_data_double_validation(t):
+def test_F_unmasked_personal_data_is_temporary_and_validated_by_owner(t):
     d = decide(t, "marie.dupont", "RH_DB.TRANSFORM.SALAIRES", NOW, non_masque=True)
-    assert d.role_propose == "RH_SALAIRES_NON_MASQUES" and d.validateur_securite_id == "E002" and d.duree_jours
+    assert d.role_propose == "RH_SALAIRES_NON_MASQUES" and d.regle == 5 and d.duree_jours == 14
+    assert d.validateur_id == eid(t, "david.martin")
 
 
 def test_G_one_off_need_gets_an_end_date(t):
@@ -63,17 +71,17 @@ def test_H_powerbi_dashboard_same_logic(t):
 
 
 def test_I_data_engineer_uses_the_group_role(t):
-    d = decide(t, "karim.haddad", "OPS_DB.RAW.ALARMES_BRUTES", NOW)
+    d = decide(t, "maxime.lefort", "OPS_DB.RAW.ALARMES_BRUTES", NOW)
     assert d.role_propose == "OPS_DATA_ENGINEER" and d.variante == "I"
 
 
 def test_J_nobody_validates_their_own_request(t):
-    d = decide(t, "paul.martin", "RH_DB.TRANSFORM.SALAIRES", NOW, non_masque=True)
-    assert d.regle == 4 and d.validateur_id == "E001"
+    d = decide(t, "david.martin", "RH_DB.TRANSFORM.SALAIRES", NOW, non_masque=True)
+    assert d.regle == 4 and d.validateur_id == eid(t, "isabelle.fournier")
 
 
 def test_rule1_inactive_person_refused(t):
-    d = decide(t, "alexandre.dumont", "COMMERCIAL_DB.REPORTING.V_CONTRATS_SIGNES", NOW)
+    d = decide(t, ANOMALIES["parti"], "COMMERCIAL_DB.REPORTING.V_CONTRATS_SIGNES", NOW)
     assert d.decision == "REFUSER" and d.regle == 1
 
 
@@ -91,7 +99,7 @@ def test_planted_anomalies_are_all_detected(t):
 
 def test_expired_grant_is_not_active_even_without_deleted_on(t):
     act = active_grants(t["GRANTS_TO_USERS"], NOW)
-    assert act[(act["GRANTEE_NAME"] == "oceane.gerard") & (act["ROLE"] == "OPS_USER")].empty
+    assert act[(act["GRANTEE_NAME"] == ANOMALIES["expire_non_retire"]) & (act["ROLE"] == "OPS_USER")].empty
 
 
 def test_reporting_role_never_sees_unmasked_salaries(t):

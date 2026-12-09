@@ -153,7 +153,7 @@ GROUP BY 1, 2, 3;
 CREATE OR REPLACE TABLE MARKETING_DB.RAW.FORMULAIRES_WEB AS
 SELECT TO_JSON(OBJECT_CONSTRUCT(
          'id', 'L' || LPAD(SEQ4() + 1, 5, '0'),
-         'prenom', ARRAY_CONSTRUCT('Alice', 'Bruno', 'Céline', 'David', 'Eva', 'Fabien', 'Gaëlle', 'Hamid', 'Iris', 'Jules')[UNIFORM(0, 9, RANDOM(51))]::VARCHAR,
+         'prenom', ARRAY_CONSTRUCT('Alice', 'Bruno', 'Clément', 'Diane', 'Eva', 'Fabien', 'Gaëlle', 'Henri', 'Iris', 'Jules')[UNIFORM(0, 9, RANDOM(51))]::VARCHAR,
          'campagne', ARRAY_CONSTRUCT('Rentrée sereine', 'Vacances protégées', 'Black Friday', 'Parrainage')[UNIFORM(0, 3, RANDOM(52))]::VARCHAR,
          'cp', LPAD(UNIFORM(1000, 95999, RANDOM(53)), 5, '0'),
          'date', DATEADD(day, -UNIFORM(0, 180, RANDOM(54)), CURRENT_DATE()),

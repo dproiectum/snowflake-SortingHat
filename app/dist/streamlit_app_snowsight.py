@@ -234,7 +234,6 @@ class Decision:
     regle: int | None = None
     variante: str | None = None
     validateur_id: str | None = None
-    validateur_securite_id: str | None = None
     duree_jours: int | None = None
     message: str = ""
     sql: str | None = None
@@ -381,14 +380,12 @@ def decide(t: dict, login: str, objet: str, now: pd.Timestamp, non_masque: bool 
     else:
         step("R4", "Le demandeur est-il aussi le validateur ?", "Non")
 
-    sec = None
     duree = duree_jours
     if non_masque and _rule_active(regles, 5):
-        rssi = emp_df[emp_df["POSTE"].str.contains("RSSI", na=False)]
-        sec = rssi.iloc[0]["EMPLOYE_ID"] if not rssi.empty else None
         duree = duree or DEFAULT_EXCEPTION_DAYS
         regle = min(regle, 5)
-        step("R5", "Données personnelles non masquées ?", f"Oui : double validation (data owner + {name(sec) if sec else 'sécurité'}), {duree} jours maximum", "warn")
+        step("R5", "Données personnelles non masquées ?",
+             f"Oui : accès temporaire obligatoire, {duree} jours maximum, validé par le data owner", "warn")
     else:
         step("R5", "Données personnelles non masquées ?", "Non")
 
@@ -413,14 +410,14 @@ def decide(t: dict, login: str, objet: str, now: pd.Timestamp, non_masque: bool 
         "B": f"Accorder autrement : le rôle d'accès {proposed} plutôt qu'un profil supérieur.",
         "D": f"Rôle d'un autre groupe : validation par le data owner {name(validator)}, accès temporaire.",
         "D+G": f"Rôle d'un autre groupe, besoin ponctuel : {duree} jours, validé par {name(validator)}.",
-        "F": f"Données personnelles en clair : double validation et {duree} jours maximum.",
+        "F": f"Données personnelles en clair : validation de {name(validator)} et accès limité à {duree} jours.",
         "G": f"Besoin ponctuel : {proposed} pour {duree} jours.",
         "I": f"{proposed} : le coût du travail est refacturé au groupe {G}.",
         "J": f"Personne ne valide sa propre demande : validation par {name(validator)}.",
     }.get(variante, "")
     step("5", "Proposition", f"{proposed} - {msg}", "ok")
     return Decision(decision, role_propose=proposed, regle=regle, variante=variante, validateur_id=validator,
-                    validateur_securite_id=sec, duree_jours=duree, message=msg, sql=sql, warehouse=wh,
+                    duree_jours=duree, message=msg, sql=sql, warehouse=wh,
                     etapes=steps, alternative=alternative)
 
 
@@ -981,7 +978,7 @@ def render_decision(t, d):
     c = st.columns(4)
     c[0].metric("Rôle proposé", d.role_propose or "—")
     c[1].metric("Règle décisive", f"n° {d.regle}" if d.regle else "—")
-    c[2].metric("Validation", nm.get(d.validateur_id, "—") + (f" + {nm.get(d.validateur_securite_id)}" if d.validateur_securite_id else ""))
+    c[2].metric("Validation", nm.get(d.validateur_id, "—"))
     c[3].metric("Durée", f"{d.duree_jours} jours" if d.duree_jours else "Permanent" if d.decision.startswith("ACCORDER") else "—")
     if d.alternative:
         st.info(d.alternative)
@@ -1018,16 +1015,16 @@ def page_choixpeau(t):
         st.markdown("""
 | Variante | Essayez | Ce qui se passe |
 |---|---|---|
-| A | Marie Dupont → `RH_DB.REPORTING.V_ABSENCES` | Cas de référence : `RH_USER`, validé par Paul Martin |
+| A | Marie Dupont → `RH_DB.REPORTING.V_ABSENCES` | Cas de référence : `RH_USER`, validé par David Martin |
 | B | Marie Dupont → `RH_DB.TRANSFORM.SALAIRES` | Pas de profil manager : petit rôle d'accès `RH_PREPARE_R` |
 | C | Marie Dupont → `RH_DB.FORMATION.V_FORMATIONS` | Aucun rôle : création d'un rôle d'accès avec le data owner |
 | D | Marie Dupont → `COMMERCIAL_DB.REPORTING.V_CONTRATS_SIGNES` | Autre groupe : validé par Julien Petit, temporaire |
 | E | Julien Petit → `FINANCE_DB.TRANSFORM.FACTURES` | Conflit vente / facturation : refus + vue agrégée |
-| F | Marie Dupont → `RH_DB.TRANSFORM.SALAIRES` + non masqué | Double validation (manager + RSSI), 14 jours |
+| F | Marie Dupont → `RH_DB.TRANSFORM.SALAIRES` + non masqué | Validé par le data owner, accès limité à 14 jours |
 | G | Marie Dupont → `V_ABSENCES` + ponctuel | Date de fin et retrait automatique |
-| I | Karim Haddad → `OPS_DB.RAW.ALARMES_BRUTES` | `OPS_DATA_ENGINEER` : coût refacturé aux Opérations |
-| J | Paul Martin → `RH_DB.TRANSFORM.SALAIRES` + non masqué | Il ne valide pas sa propre demande |
-| R1 | Alexandre Dumont (parti) → n'importe quel objet | Refus : personne inactive |
+| I | Maxime Lefort → `OPS_DB.RAW.ALARMES_BRUTES` | `OPS_DATA_ENGINEER` : coût refacturé aux Opérations |
+| J | David Martin → `RH_DB.TRANSFORM.SALAIRES` + non masqué | Il ne valide pas sa propre demande |
+| R1 | La personne partie (voir Anomalies) → n'importe quel objet | Refus : personne inactive |
 """)
 
     if submitted:
@@ -1060,7 +1057,7 @@ def page_choixpeau(t):
                             "DATE_CREATION": ts, "DATE_MAJ": ts})
         insert("DECISIONS", {"DECISION_ID": "X" + did[1:], "DEMANDE_ID": did, "ROLE_PROPOSE": d.role_propose,
                              "REGLE_APPLIQUEE": d.regle, "VALIDATEUR_ID": d.validateur_id,
-                             "VALIDATEUR_SECURITE_ID": d.validateur_securite_id, "EXECUTANT_ID": None,
+                             "EXECUTANT_ID": None,
                              "DECISION": d.decision, "MOTIF": d.message,
                              "DATE_DECISION": ts if d.decision in ("REFUSER", "FERMER") else None})
         t = load()
@@ -1085,9 +1082,9 @@ def page_validation(t):
     emp = t["EMPLOYES"]
     validators = emp[emp["PROFIL"] == "MANAGER"]
     me = st.selectbox("Je suis", validators["EMPLOYE_ID"], format_func=lambda x: f"{nm[x]} — {emp.set_index('EMPLOYE_ID').loc[x, 'POSTE']}",
-                      index=list(validators["EMPLOYE_ID"]).index(emp[emp["LOGIN"] == "paul.martin"]["EMPLOYE_ID"].iloc[0]))
+                      index=list(validators["EMPLOYE_ID"]).index(emp[emp["LOGIN"] == "david.martin"]["EMPLOYE_ID"].iloc[0]))
     dem = t["DEMANDES"].merge(t["DECISIONS"], on="DEMANDE_ID", suffixes=("", "_D"))
-    todo = dem[(dem["STATUT"] == "EN_ATTENTE") & ((dem["VALIDATEUR_ID"] == me) | (dem["VALIDATEUR_SECURITE_ID"] == me))]
+    todo = dem[(dem["STATUT"] == "EN_ATTENTE") & (dem["VALIDATEUR_ID"] == me)]
     todo = todo[[me not in _approvals(t, d) for d in todo["DEMANDE_ID"]]]
     if todo.empty:
         st.success("Aucune demande en attente de votre validation.")
@@ -1096,10 +1093,7 @@ def page_validation(t):
             st.markdown(f"**Motif :** {r['MOTIF']}  \n**Rôle proposé :** `{r['ROLE_PROPOSE']}` · règle {r['REGLE_APPLIQUEE']}  \n"
                         f"**Proposition du moteur :** {r['MOTIF_D']}  \n"
                         f"**Durée :** {str(int(r['DUREE_JOURS'])) + ' jours' if pd.notna(r['DUREE_JOURS']) else 'permanent'}")
-            needed = {x for x in (r["VALIDATEUR_ID"], r["VALIDATEUR_SECURITE_ID"]) if isinstance(x, str)}
-            if len(needed) > 1:
-                done = _approvals(t, r["DEMANDE_ID"])
-                st.markdown("**Double validation :** " + " · ".join(f"{'✅' if v in done else '⏳'} {nm[v]}" for v in needed))
+            needed = {r["VALIDATEUR_ID"]}
             if r["DEMANDEUR_ID"] == me:
                 st.error("Vous êtes le demandeur : vous ne pouvez pas valider cette demande.")
                 continue
@@ -1149,8 +1143,7 @@ def page_execution(t):
         duree = int(r["DUREE_JOURS"]) if pd.notna(r["DUREE_JOURS"]) else None
         sql = f'GRANT ROLE {r["ROLE_PROPOSE"]} TO USER "{e["LOGIN"]}"' + (f" FOR INTERVAL '{duree} DAYS';" if duree else ";")
         with st.expander(f"{r['DEMANDE_ID']} · {r['ROLE_PROPOSE']} → {nm[r['DEMANDEUR_ID']]}", expanded=True):
-            st.markdown(f"Validé par **{nm.get(r['VALIDATEUR_ID'])}**"
-                        + (f" et **{nm.get(r['VALIDATEUR_SECURITE_ID'])}**" if isinstance(r["VALIDATEUR_SECURITE_ID"], str) else ""))
+            st.markdown(f"Validé par **{nm.get(r['VALIDATEUR_ID'])}**")
             st.code(sql, language="sql")
             if me in (r["VALIDATEUR_ID"], r["DEMANDEUR_ID"]):
                 st.error("Séparation des tâches : vous avez validé ou fait cette demande.")

@@ -50,18 +50,7 @@ This project reproduces, end to end and with an entirely **fictitious company** 
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    U[Requester] -->|query fails| R[Request]
-    R --> E[Decision engine<br/>8 ordered rules]
-    E -->|proposal| V[Data owner<br/>validation]
-    V -->|approved| X[ACCESS_ADMIN<br/>controlled GRANT]
-    X --> SF[(Snowflake<br/>roles & grants)]
-    SF --> M[ACCOUNT_USAGE<br/>metadata]
-    M --> D[Streamlit dashboard]
-    E & V & X --> J[(Audit log)]
-    J --> D
-```
+![SortingHat architecture](docs/img/architecture.svg)
 
 **Role model** — 5 business groups × 4 profiles + one central `ACCESS_ADMIN` = **21 profile roles**, built on top of access roles:
 
@@ -87,7 +76,7 @@ Applied in order; the first one that decides wins, and its number is stored with
 | 2 | Do they already have a role that covers the object? | Close: explain which role to use |
 | 3 | Does the proposed role conflict with a current role? | Refuse, or a reduced alternative |
 | 4 | Is the requester also the expected validator? | Another manager validates |
-| 5 | Does the object expose unmasked personal data? | Double validation (owner + security), mandatory end date |
+| 5 | Does the object expose unmasked personal data? | Owner validation, mandatory end date (14 days by default) |
 | 6 | Is the role in the person's group? | Their manager validates |
 | 7 | Otherwise | The owning group's manager validates |
 | 8 | Is the need one-off? | Mandatory end date |
@@ -134,7 +123,8 @@ snowflake-SortingHat/
 │   ├── 06_account_admin.sql    # MANAGE GRANTS, credit caps per group
 │   ├── manuel_partie1/2.sql    # manual install in two worksheets (before / after CSV upload)
 │   ├── bootstrap.sql           # new account <- GitHub, in one run
-│   └── mise_a_jour_app.sql     # redeploy the app after a push
+│   ├── mise_a_jour_app.sql     # redeploy the app after a push
+│   └── recharger_donnees.sql   # reload tables and data after a push
 ├── donnees/
 │   ├── csv/                    # the data: one CSV per governance table
 │   ├── securihome.py           # fictitious dataset - single source of truth
@@ -150,7 +140,7 @@ snowflake-SortingHat/
 
 ## Design choices and honest limits
 
-- **Simulated metadata.** In a trial account the 56 employees are not real Snowflake users, so the dashboard reads `GOV_DB.SIMULATION.*`, which has **the same structure** as `SNOWFLAKE.ACCOUNT_USAGE.GRANTS_TO_USERS`, `GRANTS_TO_ROLES` and `WAREHOUSE_METERING_HISTORY`. In production you would point the app at the real views. The roles, privileges, warehouses, tags and masking policies themselves are **real Snowflake objects**.
+- **Simulated metadata.** In a trial account the 55 employees are not real Snowflake users, so the dashboard reads `GOV_DB.SIMULATION.*`, which has **the same structure** as `SNOWFLAKE.ACCOUNT_USAGE.GRANTS_TO_USERS`, `GRANTS_TO_ROLES` and `WAREHOUSE_METERING_HISTORY`. In production you would point the app at the real views. The roles, privileges, warehouses, tags and masking policies themselves are **real Snowflake objects**.
 - **Owner's rights.** A Streamlit in Snowflake app runs with its owner's privileges, not the viewer's. The app therefore never runs a `GRANT`: it records decisions; a controlled procedure executes them. The validator's identity is selected in the UI for the demo.
 - **Latency.** `ACCOUNT_USAGE` views can lag up to 2 hours: before a real decision, check live with `SHOW GRANTS TO USER`.
 - **Temporary role grants** (`GRANT ROLE ... FOR INTERVAL`) are in preview. Two traps are handled: a new `GRANT` without `RESET EXPIRATION` keeps the longest duration (an exception can silently become permanent), and an expired grant keeps `DELETED_ON` empty until removed.

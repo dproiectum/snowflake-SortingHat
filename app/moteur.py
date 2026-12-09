@@ -230,7 +230,6 @@ class Decision:
     regle: int | None = None
     variante: str | None = None
     validateur_id: str | None = None
-    validateur_securite_id: str | None = None
     duree_jours: int | None = None
     message: str = ""
     sql: str | None = None
@@ -377,14 +376,12 @@ def decide(t: dict, login: str, objet: str, now: pd.Timestamp, non_masque: bool 
     else:
         step("R4", "Le demandeur est-il aussi le validateur ?", "Non")
 
-    sec = None
     duree = duree_jours
     if non_masque and _rule_active(regles, 5):
-        rssi = emp_df[emp_df["POSTE"].str.contains("RSSI", na=False)]
-        sec = rssi.iloc[0]["EMPLOYE_ID"] if not rssi.empty else None
         duree = duree or DEFAULT_EXCEPTION_DAYS
         regle = min(regle, 5)
-        step("R5", "Données personnelles non masquées ?", f"Oui : double validation (data owner + {name(sec) if sec else 'sécurité'}), {duree} jours maximum", "warn")
+        step("R5", "Données personnelles non masquées ?",
+             f"Oui : accès temporaire obligatoire, {duree} jours maximum, validé par le data owner", "warn")
     else:
         step("R5", "Données personnelles non masquées ?", "Non")
 
@@ -409,14 +406,14 @@ def decide(t: dict, login: str, objet: str, now: pd.Timestamp, non_masque: bool 
         "B": f"Accorder autrement : le rôle d'accès {proposed} plutôt qu'un profil supérieur.",
         "D": f"Rôle d'un autre groupe : validation par le data owner {name(validator)}, accès temporaire.",
         "D+G": f"Rôle d'un autre groupe, besoin ponctuel : {duree} jours, validé par {name(validator)}.",
-        "F": f"Données personnelles en clair : double validation et {duree} jours maximum.",
+        "F": f"Données personnelles en clair : validation de {name(validator)} et accès limité à {duree} jours.",
         "G": f"Besoin ponctuel : {proposed} pour {duree} jours.",
         "I": f"{proposed} : le coût du travail est refacturé au groupe {G}.",
         "J": f"Personne ne valide sa propre demande : validation par {name(validator)}.",
     }.get(variante, "")
     step("5", "Proposition", f"{proposed} - {msg}", "ok")
     return Decision(decision, role_propose=proposed, regle=regle, variante=variante, validateur_id=validator,
-                    validateur_securite_id=sec, duree_jours=duree, message=msg, sql=sql, warehouse=wh,
+                    duree_jours=duree, message=msg, sql=sql, warehouse=wh,
                     etapes=steps, alternative=alternative)
 
 

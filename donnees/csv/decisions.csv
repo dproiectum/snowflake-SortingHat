@@ -1,9 +1,9 @@
-DECISION_ID,DEMANDE_ID,ROLE_PROPOSE,REGLE_APPLIQUEE,VALIDATEUR_ID,VALIDATEUR_SECURITE_ID,EXECUTANT_ID,DECISION,MOTIF,DATE_DECISION
-X001,D001,RH_SALAIRES_NON_MASQUES,4,E001,E002,E013,ACCORDER_AUTREMENT,"Variante J : Paul ne valide pas sa propre demande ; validation par la Direction générale et le RSSI, 21 jours",2026-10-10 15:00:00
-X002,D002,COMMERCIAL_USER,7,E005,,E013,ACCORDER_AUTREMENT,"Variante D + G : rôle d'un autre groupe, validé par son data owner, avec date de fin",2026-11-26 15:00:00
-X003,D003,MARKETING_LEADS_NON_MASQUES,5,E007,E002,E008,ACCORDER_AUTREMENT,"Variante F : double validation (manager + RSSI), 30 jours",2026-10-29 15:00:00
-X004,D004,OPS_USER,7,E006,,E013,ACCORDER_AUTREMENT,"Variante D + G : rôle d'un autre groupe, temporaire",2026-11-21 15:00:00
-X005,D005,RH_SALAIRES_NON_MASQUES,5,E003,E002,E013,ACCORDER_AUTREMENT,"Variante F : données personnelles non masquées, double validation, 14 jours",2026-12-04 15:00:00
-X006,D006,MARKETING_DATA_ENGINEER,7,E007,,E013,ACCORDER,Variante I : rôle du groupe Marketing pour que le coût soit refacturé au Marketing,2026-11-18 15:00:00
-X007,D007,FINANCE_USER,3,E004,,,REFUSER,Variante E : conflit vente / facturation. Alternative proposée : FINANCE_DB.REPORTING.V_BUDGET agrégé,2026-11-09 15:00:00
-X008,D008,RH_USER,6,E003,,,ACCORDER,"Cas de référence : rôle du groupe de la personne, validation par le manager RH",
+DECISION_ID,DEMANDE_ID,ROLE_PROPOSE,REGLE_APPLIQUEE,VALIDATEUR_ID,EXECUTANT_ID,DECISION,MOTIF,DATE_DECISION
+X001,D001,RH_SALAIRES_NON_MASQUES,4,E001,E012,ACCORDER_AUTREMENT,"Variante J : David ne valide pas sa propre demande ; validation par la Direction générale, 21 jours",2026-10-10 15:00:00
+X002,D002,COMMERCIAL_USER,7,E004,E012,ACCORDER_AUTREMENT,"Variante D + G : rôle d'un autre groupe, validé par son data owner, avec date de fin",2026-11-26 15:00:00
+X003,D003,MARKETING_LEADS_NON_MASQUES,5,E006,E007,ACCORDER_AUTREMENT,"Variante F : données personnelles en clair, validées par le data owner, 30 jours maximum",2026-10-29 15:00:00
+X004,D004,OPS_USER,7,E005,E012,ACCORDER_AUTREMENT,"Variante D + G : rôle d'un autre groupe, temporaire",2026-11-21 15:00:00
+X005,D005,RH_SALAIRES_NON_MASQUES,5,E002,E012,ACCORDER_AUTREMENT,"Variante F : données personnelles en clair, validées par le data owner, 14 jours",2026-12-04 15:00:00
+X006,D006,MARKETING_DATA_ENGINEER,7,E006,E012,ACCORDER,Variante I : rôle du groupe Marketing pour que le coût soit refacturé au Marketing,2026-11-18 15:00:00
+X007,D007,FINANCE_USER,3,E003,,REFUSER,Variante E : conflit vente / facturation. Alternative proposée : FINANCE_DB.REPORTING.V_BUDGET agrégé,2026-11-09 15:00:00
+X008,D008,RH_USER,6,E002,,ACCORDER,"Cas de référence : rôle du groupe de la personne, validation par le manager RH",

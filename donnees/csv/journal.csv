@@ -1,22 +1,22 @@
 EVENEMENT_ID,HORODATAGE,ACTEUR_ID,ACTION,CIBLE,DETAIL,DECIDE_PAR,EXECUTE_PAR,DEMANDE_ID
-J0001,2026-10-09 10:00:00,E003,DEMANDE_CREEE,RH_DB.TRANSFORM.SALAIRES,Préparer la campagne de révision salariale (montants réels),,,D001
-J0002,2026-10-10 14:00:00,E001,DEMANDE_APPROUVEE,RH_DB.TRANSFORM.SALAIRES,"Variante J : Paul ne valide pas sa propre demande ; validation par la Direction générale et le RSSI, 21 jours",E001,,D001
-J0003,2026-10-10 16:00:00,E013,ROLE_ATTRIBUE,RH_SALAIRES_NON_MASQUES -> paul.martin,GRANT exécuté par la procédure contrôlée,E001,E013,D001
-J0015,2026-11-25 10:00:00,E012,DEMANDE_CREEE,COMMERCIAL_DB.REPORTING.V_CONTRATS_SIGNES,Audit de rapprochement contrats / factures (2 semaines),,,D002
-J0016,2026-11-26 14:00:00,E005,DEMANDE_APPROUVEE,COMMERCIAL_DB.REPORTING.V_CONTRATS_SIGNES,"Variante D + G : rôle d'un autre groupe, validé par son data owner, avec date de fin",E005,,D002
-J0017,2026-11-26 16:00:00,E013,ROLE_ATTRIBUE,COMMERCIAL_USER -> hugo.lambert,GRANT exécuté par la procédure contrôlée,E005,E013,D002
-J0004,2026-10-28 10:00:00,E052,DEMANDE_CREEE,MARKETING_DB.TRANSFORM.LEADS,Dédoublonnage des prospects avant campagne,,,D003
-J0005,2026-10-29 14:00:00,E007,DEMANDE_APPROUVEE,MARKETING_DB.TRANSFORM.LEADS,"Variante F : double validation (manager + RSSI), 30 jours",E007,,D003
-J0006,2026-10-29 16:00:00,E008,ROLE_ATTRIBUE,MARKETING_LEADS_NON_MASQUES -> emma.duval,GRANT exécuté par la procédure contrôlée,E007,E008,D003
-J0012,2026-11-20 10:00:00,E028,DEMANDE_CREEE,OPS_DB.REPORTING.V_ALARMES,Analyse croisée ventes / alarmes,,,D004
-J0013,2026-11-21 14:00:00,E006,DEMANDE_APPROUVEE,OPS_DB.REPORTING.V_ALARMES,"Variante D + G : rôle d'un autre groupe, temporaire",E006,,D004
-J0014,2026-11-21 16:00:00,E013,ROLE_ATTRIBUE,OPS_USER -> oceane.gerard,GRANT exécuté par la procédure contrôlée,E006,E013,D004
-J0018,2026-12-03 10:00:00,E014,DEMANDE_CREEE,RH_DB.TRANSFORM.SALAIRES,Contrôle de l'égalité salariale (index égalité),,,D005
-J0019,2026-12-04 14:00:00,E003,DEMANDE_APPROUVEE,RH_DB.TRANSFORM.SALAIRES,"Variante F : données personnelles non masquées, double validation, 14 jours",E003,,D005
-J0020,2026-12-04 16:00:00,E013,ROLE_ATTRIBUE,RH_SALAIRES_NON_MASQUES -> ines.denis,GRANT exécuté par la procédure contrôlée,E003,E013,D005
-J0009,2026-11-17 10:00:00,E010,DEMANDE_CREEE,MARKETING_DB.RAW.FORMULAIRES_WEB,Nouveau pipeline d'ingestion des formulaires web,,,D006
-J0010,2026-11-18 14:00:00,E007,DEMANDE_APPROUVEE,MARKETING_DB.RAW.FORMULAIRES_WEB,Variante I : rôle du groupe Marketing pour que le coût soit refacturé au Marketing,E007,,D006
-J0011,2026-11-18 16:00:00,E013,ROLE_ATTRIBUE,MARKETING_DATA_ENGINEER -> karim.haddad,GRANT exécuté par la procédure contrôlée,E007,E013,D006
-J0007,2026-11-08 10:00:00,E005,DEMANDE_CREEE,FINANCE_DB.TRANSFORM.FACTURES,Suivre la facturation de mes équipes,,,D007
-J0008,2026-11-09 14:00:00,E004,DEMANDE_REFUSEE,FINANCE_DB.TRANSFORM.FACTURES,Variante E : conflit vente / facturation. Alternative proposée : FINANCE_DB.REPORTING.V_BUDGET agrégé,E004,,D007
-J0021,2026-12-07 10:00:00,E009,DEMANDE_CREEE,RH_DB.REPORTING.V_ABSENCES,Préparer la paie du mois à partir des absences,,,D008
+J0001,2026-10-09 10:00:00,E002,DEMANDE_CREEE,RH_DB.TRANSFORM.SALAIRES,Préparer la campagne de révision salariale (montants réels),,,D001
+J0002,2026-10-10 14:00:00,E001,DEMANDE_APPROUVEE,RH_DB.TRANSFORM.SALAIRES,"Variante J : David ne valide pas sa propre demande ; validation par la Direction générale, 21 jours",E001,,D001
+J0003,2026-10-10 16:00:00,E012,ROLE_ATTRIBUE,RH_SALAIRES_NON_MASQUES -> david.martin,GRANT exécuté par la procédure contrôlée,E001,E012,D001
+J0015,2026-11-25 10:00:00,E011,DEMANDE_CREEE,COMMERCIAL_DB.REPORTING.V_CONTRATS_SIGNES,Audit de rapprochement contrats / factures (2 semaines),,,D002
+J0016,2026-11-26 14:00:00,E004,DEMANDE_APPROUVEE,COMMERCIAL_DB.REPORTING.V_CONTRATS_SIGNES,"Variante D + G : rôle d'un autre groupe, validé par son data owner, avec date de fin",E004,,D002
+J0017,2026-11-26 16:00:00,E012,ROLE_ATTRIBUE,COMMERCIAL_USER -> hugo.lambert,GRANT exécuté par la procédure contrôlée,E004,E012,D002
+J0004,2026-10-28 10:00:00,E051,DEMANDE_CREEE,MARKETING_DB.TRANSFORM.LEADS,Dédoublonnage des prospects avant campagne,,,D003
+J0005,2026-10-29 14:00:00,E006,DEMANDE_APPROUVEE,MARKETING_DB.TRANSFORM.LEADS,"Variante F : données personnelles en clair, validées par le data owner, 30 jours maximum",E006,,D003
+J0006,2026-10-29 16:00:00,E007,ROLE_ATTRIBUE,MARKETING_LEADS_NON_MASQUES -> emma.duval,GRANT exécuté par la procédure contrôlée,E006,E007,D003
+J0012,2026-11-20 10:00:00,E027,DEMANDE_CREEE,OPS_DB.REPORTING.V_ALARMES,Analyse croisée ventes / alarmes,,,D004
+J0013,2026-11-21 14:00:00,E005,DEMANDE_APPROUVEE,OPS_DB.REPORTING.V_ALARMES,"Variante D + G : rôle d'un autre groupe, temporaire",E005,,D004
+J0014,2026-11-21 16:00:00,E012,ROLE_ATTRIBUE,OPS_USER -> oceane.gerard,GRANT exécuté par la procédure contrôlée,E005,E012,D004
+J0018,2026-12-03 10:00:00,E013,DEMANDE_CREEE,RH_DB.TRANSFORM.SALAIRES,Contrôle de l'égalité salariale (index égalité),,,D005
+J0019,2026-12-04 14:00:00,E002,DEMANDE_APPROUVEE,RH_DB.TRANSFORM.SALAIRES,"Variante F : données personnelles en clair, validées par le data owner, 14 jours",E002,,D005
+J0020,2026-12-04 16:00:00,E012,ROLE_ATTRIBUE,RH_SALAIRES_NON_MASQUES -> ines.boyer,GRANT exécuté par la procédure contrôlée,E002,E012,D005
+J0009,2026-11-17 10:00:00,E009,DEMANDE_CREEE,MARKETING_DB.RAW.FORMULAIRES_WEB,Nouveau pipeline d'ingestion des formulaires web,,,D006
+J0010,2026-11-18 14:00:00,E006,DEMANDE_APPROUVEE,MARKETING_DB.RAW.FORMULAIRES_WEB,Variante I : rôle du groupe Marketing pour que le coût soit refacturé au Marketing,E006,,D006
+J0011,2026-11-18 16:00:00,E012,ROLE_ATTRIBUE,MARKETING_DATA_ENGINEER -> maxime.lefort,GRANT exécuté par la procédure contrôlée,E006,E012,D006
+J0007,2026-11-08 10:00:00,E004,DEMANDE_CREEE,FINANCE_DB.TRANSFORM.FACTURES,Suivre la facturation de mes équipes,,,D007
+J0008,2026-11-09 14:00:00,E003,DEMANDE_REFUSEE,FINANCE_DB.TRANSFORM.FACTURES,Variante E : conflit vente / facturation. Alternative proposée : FINANCE_DB.REPORTING.V_BUDGET agrégé,E003,,D007
+J0021,2026-12-07 10:00:00,E008,DEMANDE_CREEE,RH_DB.REPORTING.V_ABSENCES,Préparer la paie du mois à partir des absences,,,D008

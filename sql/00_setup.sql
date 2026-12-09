@@ -23,11 +23,11 @@ CREATE SCHEMA IF NOT EXISTS GOV_DB.APP        COMMENT = 'Streamlit app';
 --   TRANSFORM : prepared tables (managers, analytics engineers, data engineers)
 --   REPORTING : reporting views (everyone in the group, sensitive columns masked)
 -- -----------------------------------------------------------------------------
-CREATE DATABASE IF NOT EXISTS RH_DB         COMMENT = 'Group RH - owner: Paul Martin';
+CREATE DATABASE IF NOT EXISTS RH_DB         COMMENT = 'Group RH - owner: David Martin';
 CREATE DATABASE IF NOT EXISTS FINANCE_DB    COMMENT = 'Group Finance - owner: Claire Bernard';
 CREATE DATABASE IF NOT EXISTS COMMERCIAL_DB COMMENT = 'Group Commercial - owner: Julien Petit';
 CREATE DATABASE IF NOT EXISTS OPS_DB        COMMENT = 'Group Operations - owner: Sophie Moreau';
-CREATE DATABASE IF NOT EXISTS MARKETING_DB  COMMENT = 'Group Marketing - owner: Lucas Garnier';
+CREATE DATABASE IF NOT EXISTS MARKETING_DB  COMMENT = 'Group Marketing - owner: Émilie Garnier';
 
 CREATE SCHEMA IF NOT EXISTS RH_DB.RAW;          CREATE SCHEMA IF NOT EXISTS RH_DB.TRANSFORM;          CREATE SCHEMA IF NOT EXISTS RH_DB.REPORTING;
 CREATE SCHEMA IF NOT EXISTS FINANCE_DB.RAW;     CREATE SCHEMA IF NOT EXISTS FINANCE_DB.TRANSFORM;     CREATE SCHEMA IF NOT EXISTS FINANCE_DB.REPORTING;

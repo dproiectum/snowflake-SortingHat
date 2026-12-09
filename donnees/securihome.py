@@ -64,23 +64,22 @@ def login_of(first: str, last: str) -> str:
 
 
 # --------------------------------------------------------------------------
-# Fixed characters (section 5.5 of the base document) + direction
+# Fixed characters (section 5.5 of the base document) + general management
 # --------------------------------------------------------------------------
 FIXED = [
     # first, last, job, group, profile
     ("Isabelle", "Fournier", "Directrice générale", "DIRECTION", "MANAGER"),
-    ("Antoine", "Girard", "Responsable sécurité (RSSI)", "DIRECTION", "MANAGER"),
-    ("Paul", "Martin", "Responsable RH", "RH", "MANAGER"),
+    ("David", "Martin", "Responsable RH", "RH", "MANAGER"),
     ("Claire", "Bernard", "Directrice financière", "FINANCE", "MANAGER"),
     ("Julien", "Petit", "Directeur commercial", "COMMERCIAL", "MANAGER"),
     ("Sophie", "Moreau", "Responsable des opérations", "OPS", "MANAGER"),
-    ("Lucas", "Garnier", "Responsable marketing", "MARKETING", "MANAGER"),
+    ("Émilie", "Garnier", "Responsable marketing", "MARKETING", "MANAGER"),
     ("Thomas", "Leroy", "Responsable Data Plateforme", "DATA_PLATEFORME", "MANAGER"),
     ("Marie", "Dupont", "Chargée de paie", "RH", "USER"),
-    ("Karim", "Haddad", "Data engineer", "DATA_PLATEFORME", "DATA_ENGINEER"),
+    ("Maxime", "Lefort", "Data engineer", "DATA_PLATEFORME", "DATA_ENGINEER"),
     ("Léa", "Roux", "Analytics engineer", "MARKETING", "ANALYTICS_ENGINEER"),
     ("Hugo", "Lambert", "Comptable", "FINANCE", "USER"),
-    ("Nadia", "Benali", "Administratrice des accès", "DATA_PLATEFORME", "ACCESS_ADMIN"),
+    ("Lucas", "Fontaine", "Administrateur des accès", "DATA_PLATEFORME", "ACCESS_ADMIN"),
 ]
 
 # Generated staff: (group, profile, job, count)
@@ -99,11 +98,11 @@ GENERATED = [
 
 FIRST_NAMES = [
     "Camille", "Nicolas", "Emma", "Mathieu", "Chloé", "Antoine", "Inès", "Romain",
-    "Manon", "Alexandre", "Sarah", "Maxime", "Laura", "Quentin", "Julie", "Yanis",
-    "Pauline", "Hélène", "Mehdi", "Clara", "Baptiste", "Anaïs", "Théo", "Lina",
+    "Manon", "Alexandre", "Sarah", "Arthur", "Laura", "Quentin", "Julie", "Louis",
+    "Pauline", "Hélène", "Hugo", "Clara", "Baptiste", "Anaïs", "Théo", "Lina",
     "Vincent", "Océane", "Samuel", "Margaux", "Adrien", "Nina", "Florian", "Zoé",
-    "Damien", "Elsa", "Bastien", "Amira", "Cédric", "Lucie", "Rayan", "Justine",
-    "Olivier", "Salomé", "Benoît", "Yasmine", "Guillaume", "Agathe",
+    "Damien", "Elsa", "Bastien", "Marine", "Cédric", "Lucie", "Paul", "Justine",
+    "Olivier", "Salomé", "Benoît", "Charlotte", "Guillaume", "Agathe",
 ]
 LAST_NAMES = [
     "Lefebvre", "Faure", "Mercier", "Blanc", "Guerin", "Boyer", "Chevalier",
@@ -225,7 +224,7 @@ RULES = [
     (2, "DEJA_COUVERT", "A-t-elle déjà un rôle qui couvre l'objet ?", "Fermeture : expliquer quel rôle utiliser"),
     (3, "CONFLIT", "Le rôle proposé crée-t-il un conflit avec un rôle actuel ?", "Refus, ou alternative réduite"),
     (4, "AUTO_VALIDATION", "Le demandeur est-il aussi le validateur prévu ?", "Validation par un autre responsable"),
-    (5, "DONNEES_PERSONNELLES", "L'objet contient-il des données personnelles non masquées ?", "Double validation (manager + sécurité), accès temporaire obligatoire"),
+    (5, "DONNEES_PERSONNELLES", "L'objet contient-il des données personnelles non masquées ?", "Validation du data owner, accès temporaire obligatoire (14 jours par défaut)"),
     (6, "MEME_GROUPE", "Le rôle est-il dans le groupe de la personne ?", "Validation du manager du groupe"),
     (7, "AUTRE_GROUPE", "Sinon", "Validation du manager du groupe propriétaire de l'objet"),
     (8, "PONCTUEL", "Le besoin est-il ponctuel ?", "Date de fin obligatoire"),
@@ -315,12 +314,12 @@ def _user_grants(rng, employees):
             g(e["LOGIN"], f"{e['GROUPE']}_{e['PROFIL']}", e["DATE_ARRIVEE"].days + 1)
 
     # Data Plateforme works for business groups with the group's role (chargeback)
-    g("karim.haddad", "RH_DATA_ENGINEER", -700)
-    g("karim.haddad", "FINANCE_DATA_ENGINEER", -500)
-    other_de = [e for e in employees if e["GROUPE"] == "DATA_PLATEFORME" and e["PROFIL"] == "DATA_ENGINEER" and e["LOGIN"] != "karim.haddad"][0]
+    g("maxime.lefort", "RH_DATA_ENGINEER", -700)
+    g("maxime.lefort", "FINANCE_DATA_ENGINEER", -500)
+    other_de = [e for e in employees if e["GROUPE"] == "DATA_PLATEFORME" and e["PROFIL"] == "DATA_ENGINEER" and e["LOGIN"] != "maxime.lefort"][0]
     for grp in ("COMMERCIAL", "OPS", "MARKETING"):
         g(other_de["LOGIN"], f"{grp}_DATA_ENGINEER", -600)
-    g("nadia.benali", "ACCESS_ADMIN", -800, by="SECURITYADMIN")
+    g("lucas.fontaine", "ACCESS_ADMIN", -800, by="SECURITYADMIN")
     g("thomas.leroy", "ACCESS_ADMIN", -1000, by="SECURITYADMIN")
 
     anomalies = {}
@@ -381,13 +380,13 @@ def _user_grants(rng, employees):
     g(rh_ae["LOGIN"], "RH_SALAIRES_NON_MASQUES", -4, expires=10, last_used=-1)
     t(rh_ae["LOGIN"], "RH_SALAIRES_NON_MASQUES", -4, 10, "D005", "ACTIF")
 
-    # Variant I done right: Karim works for Marketing with MARKETING_DATA_ENGINEER (temporary mission)
-    g("karim.haddad", "MARKETING_DATA_ENGINEER", -20, expires=40)
-    t("karim.haddad", "MARKETING_DATA_ENGINEER", -20, 40, "D006", "ACTIF")
+    # Variant I done right: Maxime works for Marketing with MARKETING_DATA_ENGINEER (temporary mission)
+    g("maxime.lefort", "MARKETING_DATA_ENGINEER", -20, expires=40)
+    t("maxime.lefort", "MARKETING_DATA_ENGINEER", -20, 40, "D006", "ACTIF")
 
-    # Variant J history: Paul's temporary unmasked access, expired and revoked properly
-    g("paul.martin", "RH_SALAIRES_NON_MASQUES", -59, expires=-38, deleted=-38, last_used=-39)
-    t("paul.martin", "RH_SALAIRES_NON_MASQUES", -59, -38, "D001", "RETIRE")
+    # Variant J history: David's temporary unmasked access, expired and revoked properly
+    g("david.martin", "RH_SALAIRES_NON_MASQUES", -59, expires=-38, deleted=-38, last_used=-39)
+    t("david.martin", "RH_SALAIRES_NON_MASQUES", -59, -38, "D001", "RETIRE")
 
     # Old, properly revoked grant (history)
     g("hugo.lambert", "FINANCE_ANALYTICS_ENGINEER", -300, deleted=-200, last_used=-201)
@@ -410,7 +409,6 @@ def _requests(employees, anomalies):
                   "DATE_MAJ": Rel(decided if decided is not None else created, ts=True, hour=15)})
         DEC.append({"DECISION_ID": f"X{did[1:]}", "DEMANDE_ID": did, "ROLE_PROPOSE": role,
                     "REGLE_APPLIQUEE": rule, "VALIDATEUR_ID": eid(validator) if validator else None,
-                    "VALIDATEUR_SECURITE_ID": eid("antoine.girard") if (role or "").endswith("NON_MASQUES") else None,
                     "EXECUTANT_ID": eid(executor) if executor else None, "DECISION": decision,
                     "MOTIF": why, "DATE_DECISION": Rel(decided, ts=True, hour=15) if decided is not None else None})
         J.append({"HORODATAGE": Rel(created, ts=True, hour=10), "ACTEUR_ID": eid(who), "ACTION": "DEMANDE_CREEE",
@@ -424,29 +422,29 @@ def _requests(employees, anomalies):
                       "CIBLE": f"{role} -> {who}", "DETAIL": "GRANT exécuté par la procédure contrôlée",
                       "DECIDE_PAR": eid(validator) if validator else None, "EXECUTE_PAR": eid(executor), "DEMANDE_ID": did})
 
-    req("D001", "paul.martin", "RH_DB.TRANSFORM.SALAIRES", "Préparer la campagne de révision salariale (montants réels)", 21,
-        "APPROUVEE", -60, "RH_SALAIRES_NON_MASQUES", 4, "isabelle.fournier", "nadia.benali", "ACCORDER_AUTREMENT",
-        "Variante J : Paul ne valide pas sa propre demande ; validation par la Direction générale et le RSSI, 21 jours", -59)
+    req("D001", "david.martin", "RH_DB.TRANSFORM.SALAIRES", "Préparer la campagne de révision salariale (montants réels)", 21,
+        "APPROUVEE", -60, "RH_SALAIRES_NON_MASQUES", 4, "isabelle.fournier", "lucas.fontaine", "ACCORDER_AUTREMENT",
+        "Variante J : David ne valide pas sa propre demande ; validation par la Direction générale, 21 jours", -59)
     req("D002", "hugo.lambert", "COMMERCIAL_DB.REPORTING.V_CONTRATS_SIGNES", "Audit de rapprochement contrats / factures (2 semaines)", 14,
-        "APPROUVEE", -13, "COMMERCIAL_USER", 7, "julien.petit", "nadia.benali", "ACCORDER_AUTREMENT",
+        "APPROUVEE", -13, "COMMERCIAL_USER", 7, "julien.petit", "lucas.fontaine", "ACCORDER_AUTREMENT",
         "Variante D + G : rôle d'un autre groupe, validé par son data owner, avec date de fin", -12)
     req("D003", mk_user, "MARKETING_DB.TRANSFORM.LEADS", "Dédoublonnage des prospects avant campagne", 30,
-        "APPROUVEE", -41, "MARKETING_LEADS_NON_MASQUES", 5, "lucas.garnier", "thomas.leroy", "ACCORDER_AUTREMENT",
-        "Variante F : double validation (manager + RSSI), 30 jours", -40)
+        "APPROUVEE", -41, "MARKETING_LEADS_NON_MASQUES", 5, "emilie.garnier", "thomas.leroy", "ACCORDER_AUTREMENT",
+        "Variante F : données personnelles en clair, validées par le data owner, 30 jours maximum", -40)
     req("D004", com_ae, "OPS_DB.REPORTING.V_ALARMES", "Analyse croisée ventes / alarmes", 14,
-        "APPROUVEE", -18, "OPS_USER", 7, "sophie.moreau", "nadia.benali", "ACCORDER_AUTREMENT",
+        "APPROUVEE", -18, "OPS_USER", 7, "sophie.moreau", "lucas.fontaine", "ACCORDER_AUTREMENT",
         "Variante D + G : rôle d'un autre groupe, temporaire", -17)
     req("D005", rh_ae, "RH_DB.TRANSFORM.SALAIRES", "Contrôle de l'égalité salariale (index égalité)", 14,
-        "APPROUVEE", -5, "RH_SALAIRES_NON_MASQUES", 5, "paul.martin", "nadia.benali", "ACCORDER_AUTREMENT",
-        "Variante F : données personnelles non masquées, double validation, 14 jours", -4)
-    req("D006", "karim.haddad", "MARKETING_DB.RAW.FORMULAIRES_WEB", "Nouveau pipeline d'ingestion des formulaires web", 60,
-        "APPROUVEE", -21, "MARKETING_DATA_ENGINEER", 7, "lucas.garnier", "nadia.benali", "ACCORDER",
+        "APPROUVEE", -5, "RH_SALAIRES_NON_MASQUES", 5, "david.martin", "lucas.fontaine", "ACCORDER_AUTREMENT",
+        "Variante F : données personnelles en clair, validées par le data owner, 14 jours", -4)
+    req("D006", "maxime.lefort", "MARKETING_DB.RAW.FORMULAIRES_WEB", "Nouveau pipeline d'ingestion des formulaires web", 60,
+        "APPROUVEE", -21, "MARKETING_DATA_ENGINEER", 7, "emilie.garnier", "lucas.fontaine", "ACCORDER",
         "Variante I : rôle du groupe Marketing pour que le coût soit refacturé au Marketing", -20)
     req("D007", "julien.petit", "FINANCE_DB.TRANSFORM.FACTURES", "Suivre la facturation de mes équipes", None,
         "REFUSEE", -30, "FINANCE_USER", 3, "claire.bernard", None, "REFUSER",
         "Variante E : conflit vente / facturation. Alternative proposée : FINANCE_DB.REPORTING.V_BUDGET agrégé", -29)
     req("D008", "marie.dupont", "RH_DB.REPORTING.V_ABSENCES", "Préparer la paie du mois à partir des absences", None,
-        "EN_ATTENTE", -1, "RH_USER", 6, "paul.martin", None, "ACCORDER",
+        "EN_ATTENTE", -1, "RH_USER", 6, "david.martin", None, "ACCORDER",
         "Cas de référence : rôle du groupe de la personne, validation par le manager RH", None)
     # D008 is pending: no validator decision yet
     DEC[-1]["DATE_DECISION"] = None
