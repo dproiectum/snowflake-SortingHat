@@ -19,10 +19,10 @@ from datetime import datetime, timedelta
 import pandas as pd
 import streamlit as st
 
-from moteur import (BUSINESS_GROUPS, active_grants, cost_by_group, decide, detect_anomalies,  # noqa: F401
+from moteur import (BUSINESS_GROUPS, active_grants, cost_by_group, decide, descendants, detect_anomalies,  # noqa: F401
                     effective_access, people_for_object, person_roles, roles_for_object)
 
-st.set_page_config(page_title="SortingHat", page_icon="🎩", layout="wide")
+st.set_page_config(page_title="Gestion des accès · SortingHat", page_icon="🎩", layout="wide")
 
 TABLES = {
     "EMPLOYES": "ANNUAIRE.EMPLOYES",
@@ -296,10 +296,84 @@ def go_to(page: str, **state):
 # =============================================================================
 # Pages
 # =============================================================================
+PROFILE_LABELS = {
+    "USER": "Utilisateur",
+    "MANAGER": "Manager",
+    "ANALYTICS_ENGINEER": "Analytics engineer",
+    "DATA_ENGINEER": "Data engineer",
+}
+PROFILE_RIGHTS = pd.DataFrame([
+    ("Lire les vues de reporting (données sensibles masquées)", "✓", "✓", "✓", "✓"),
+    ("Lire toutes les tables préparées du groupe", "", "✓", "✓", "✓"),
+    ("Valider les demandes d'accès du groupe (data owner)", "", "✓", "", ""),
+    ("Créer et modifier tables et vues (couche TRANSFORM)", "", "", "✓", "✓"),
+    ("Accéder aux données brutes et à l'ingestion (RAW)", "", "", "", "✓"),
+    ("Créer pipelines, tâches planifiées, stages", "", "", "", "✓"),
+    ("Utiliser le warehouse XS du groupe", "✓", "✓", "✓", "✓"),
+    ("Utiliser et redimensionner le warehouse de transformation", "", "", "✓", "✓"),
+    ("Voir les données personnelles non masquées", "sur demande", "sur demande", "sur demande", "sur demande"),
+], columns=["Ce qu'on peut faire", "Utilisateur", "Manager", "Analytics engineer", "Data engineer"])
+
+
+def roles_section(t, act):
+    st.subheader("Comment un rôle est construit")
+    c = st.columns([2, 3])
+    with c[0]:
+        st.markdown("""
+<div class="sh-card" style="text-align:center">
+  <div style="font-size:1.25rem;font-weight:700">1 rôle de profil = 1 groupe + 1 profil</div>
+  <div style="margin-top:8px"><code>RH</code> + <code>USER</code> = <code>RH_USER</code></div>
+</div>""", unsafe_allow_html=True)
+        st.markdown("""
+- **Le groupe** dit *pour qui* on travaille et *qui paie* le calcul : RH, Finance, Commercial, Opérations, Marketing.
+- **Le profil** dit *ce qu'on peut faire* : Utilisateur, Manager, Analytics engineer, Data engineer.
+- **5 groupes × 4 profils = 20 rôles de profil**, plus `ACCESS_ADMIN`, central, qui exécute les attributions : **21 rôles** donnés aux personnes.
+- Un rôle de profil **ne porte aucun droit lui-même** : il regroupe des **rôles d'accès** techniques (`RH_REPORTING_R`, `WH_RH_XS_USAGE`…), qui portent les droits sur les objets. On ne donne jamais un rôle d'accès ni un droit directement à une personne.
+- **Héritage** : Utilisateur ⊂ Analytics engineer ⊂ Data engineer, et Utilisateur ⊂ Manager.
+""")
+    with c[1]:
+        roles = t["ROLES"]
+        prof = set(roles[roles["TYPE_ROLE"] == "PROFIL"]["ROLE_NAME"])
+        counts = act.groupby("ROLE").size()
+        rows = []
+        for g in BUSINESS_GROUPS:
+            row = {"Groupe": GROUP_LABELS[g]}
+            for p, label in PROFILE_LABELS.items():
+                r = f"{g}_{p}"
+                row[label] = f"{r}  ({int(counts.get(r, 0))})" if r in prof else "—"
+            rows.append(row)
+        st.markdown("**Les 20 rôles de profil** (entre parenthèses : nombre de personnes)")
+        show_df(pd.DataFrame(rows))
+        st.markdown("**Ce que chaque profil peut faire** (identique dans chaque groupe)")
+        show_df(PROFILE_RIGHTS)
+
+    with st.expander("🔎 Voir de quoi est fait un rôle de profil"):
+        prof_roles = sorted(t["ROLES"][t["ROLES"]["TYPE_ROLE"] == "PROFIL"]["ROLE_NAME"])
+        pick = st.selectbox("Rôle de profil", prof_roles,
+                            index=prof_roles.index("RH_USER") if "RH_USER" in prof_roles else 0, key="ov_role")
+        gtr = t["GRANTS_TO_ROLES"]
+        gtr_act = gtr[gtr["DELETED_ON"].isna()]
+        inherited = descendants([pick], gtr)
+        sub = gtr_act[(gtr_act["GRANTED_ON"] == "ROLE") & (gtr_act["GRANTEE_NAME"].isin(inherited))]
+        privs = gtr_act[(gtr_act["GRANTED_ON"] != "ROLE") & (gtr_act["GRANTEE_NAME"].isin(inherited))]
+        cc = st.columns(2)
+        with cc[0]:
+            st.markdown(f"**Rôles contenus dans `{pick}`**")
+            show_df(sub[["GRANTEE_NAME", "NAME"]].rename(columns={"GRANTEE_NAME": "Rôle", "NAME": "contient"}))
+        with cc[1]:
+            st.markdown("**Droits obtenus au final**")
+            show_df(privs.groupby(["NAME", "GRANTED_ON"], as_index=False)
+                    .agg(PRIVILEGES=("PRIVILEGE", lambda x: ", ".join(sorted(set(x)))),
+                         PORTE_PAR=("GRANTEE_NAME", "first"))
+                    .rename(columns={"NAME": "Objet", "GRANTED_ON": "Type", "PRIVILEGES": "Droits",
+                                     "PORTE_PAR": "Rôle d'accès"}))
+
+
 def page_overview(t):
     n = now()
-    st.title("🎩 SortingHat")
-    st.caption("Chaque personne, le bon rôle. Rien de plus. — Gouvernance des accès Snowflake de SecuriHome (entreprise fictive)")
+    st.title("🔐 Gestion des accès")
+    st.caption("SortingHat · Chaque personne, le bon rôle. Rien de plus. — "
+               "Gouvernance des accès Snowflake de SecuriHome (entreprise fictive)")
     emp, gtu = t["EMPLOYES"], t["GRANTS_TO_USERS"]
     act = active_grants(gtu, n)
     anomalies = detect_anomalies(t, n)
@@ -333,6 +407,8 @@ def page_overview(t):
             st.markdown(f"{icon} **{a['TYPE']}** — {a['PERSONNE']}  \n<span class='sh-muted'>{a['DETAIL']}</span>",
                         unsafe_allow_html=True)
         st.button("Voir toutes les anomalies →", on_click=go_to, args=("🚨 Anomalies",))
+
+    roles_section(t, act)
 
     st.subheader("Le parcours d'une demande")
     st.markdown(
