@@ -861,10 +861,14 @@ def page_overview(t):
 
     st.subheader("Le parcours d'une demande")
     st.markdown(
-        "**0. Échec** — la requête renvoie *Object does not exist or not authorized* → "
-        "**1. Objet** exact → **2. Rôles** qui y donnent accès → **3. Le plus petit** rôle suffisant → "
-        "**4. Profil** de la personne → **5. Validation** par le data owner → "
-        "**6. Attribution** par `ACCESS_ADMIN` → **7. Trace** dans le journal.")
+        "0. **Échec** — la requête renvoie *Object does not exist or not authorized*\n"
+        "1. **Objet** exact\n"
+        "2. **Rôles** qui y donnent accès\n"
+        "3. **Le plus petit** rôle suffisant\n"
+        "4. **Profil** de la personne\n"
+        "5. **Validation** par le data owner\n"
+        "6. **Attribution** par `ACCESS_ADMIN`\n"
+        "7. **Trace** dans le journal")
     st.button("🧙 Essayer avec le cas de Marie Dupont", on_click=go_to, args=("🧙 Le Choixpeau",),
               kwargs={"ch_login": "marie.dupont", "ch_obj": "RH_DB.REPORTING.V_ABSENCES"})
 
