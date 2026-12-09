@@ -423,6 +423,7 @@ def decide(t: dict, login: str, objet: str, now: pd.Timestamp, non_masque: bool 
 
 def cost_by_group(metering: pd.DataFrame, credit_price: float = 3.0) -> pd.DataFrame:
     m = metering.copy()
+    m["CREDITS_USED"] = pd.to_numeric(m["CREDITS_USED"], errors="coerce").astype(float)
     m["GROUPE"] = m["WAREHOUSE_NAME"].str.extract(r"^WH_([A-Z]+)_")[0]
     m["TYPE"] = m["WAREHOUSE_NAME"].str.endswith("_XS").map({True: "XS (courant)", False: "Transformation"})
     m["COUT_USD"] = m["CREDITS_USED"].astype(float) * credit_price
@@ -508,9 +509,12 @@ MODE = "snowflake" if SESSION is not None else "local"
 
 
 def _fix_dates(df: pd.DataFrame) -> pd.DataFrame:
+    from decimal import Decimal
     for c in df.columns:
         if c in DATE_COLUMNS:
             df[c] = pd.to_datetime(df[c])
+        elif df[c].dtype == object and df[c].map(lambda v: isinstance(v, Decimal)).any():
+            df[c] = pd.to_numeric(df[c], errors="coerce")  # NUMBER columns come back as Decimal
     return df
 
 
@@ -696,6 +700,11 @@ def divider():
 def chart(df, x, y, color, kind="bar", height=300):
     """Grouped chart that works on every Streamlit version (Altair ships with Streamlit)."""
     import altair as alt
+    df = df[[x, y, color]].copy()
+    df[y] = pd.to_numeric(df[y], errors="coerce").astype(float)  # Snowflake returns Decimal
+    df[color] = df[color].astype(str)
+    if kind == "bar":
+        df[x] = df[x].astype(str)
     base = alt.Chart(df)
     mark = base.mark_bar() if kind == "bar" else base.mark_line(point=True)
     x_enc = (alt.X(f"{x}:N", title=None, axis=alt.Axis(labelAngle=0)) if kind == "bar"
@@ -748,35 +757,38 @@ PROFILE_RIGHTS = pd.DataFrame([
 
 def roles_section(t, act):
     st.subheader("Comment un rôle est construit")
-    c = st.columns([2, 3])
-    with c[0]:
-        st.markdown("""
+
+    # 1. La formule
+    st.markdown("""
 <div class="sh-card" style="text-align:center">
   <div style="font-size:1.25rem;font-weight:700">1 rôle de profil = 1 groupe + 1 profil</div>
   <div style="margin-top:8px"><code>RH</code> + <code>USER</code> = <code>RH_USER</code></div>
 </div>""", unsafe_allow_html=True)
-        st.markdown("""
+    st.markdown("""
 - **Le groupe** dit *pour qui* on travaille et *qui paie* le calcul : RH, Finance, Commercial, Opérations, Marketing.
 - **Le profil** dit *ce qu'on peut faire* : Utilisateur, Manager, Analytics engineer, Data engineer.
 - **5 groupes × 4 profils = 20 rôles de profil**, plus `ACCESS_ADMIN`, central, qui exécute les attributions : **21 rôles** donnés aux personnes.
 - Un rôle de profil **ne porte aucun droit lui-même** : il regroupe des **rôles d'accès** techniques (`RH_REPORTING_R`, `WH_RH_XS_USAGE`…), qui portent les droits sur les objets. On ne donne jamais un rôle d'accès ni un droit directement à une personne.
 - **Héritage** : Utilisateur ⊂ Analytics engineer ⊂ Data engineer, et Utilisateur ⊂ Manager.
 """)
-    with c[1]:
-        roles = t["ROLES"]
-        prof = set(roles[roles["TYPE_ROLE"] == "PROFIL"]["ROLE_NAME"])
-        counts = act.groupby("ROLE").size()
-        rows = []
-        for g in BUSINESS_GROUPS:
-            row = {"Groupe": GROUP_LABELS[g]}
-            for p, label in PROFILE_LABELS.items():
-                r = f"{g}_{p}"
-                row[label] = f"{r}  ({int(counts.get(r, 0))})" if r in prof else "—"
-            rows.append(row)
-        st.markdown("**Les 20 rôles de profil** (entre parenthèses : nombre de personnes)")
-        show_df(pd.DataFrame(rows))
-        st.markdown("**Ce que chaque profil peut faire** (identique dans chaque groupe)")
-        show_df(PROFILE_RIGHTS)
+
+    # 2. Les 20 rôles de profil
+    roles = t["ROLES"]
+    prof = set(roles[roles["TYPE_ROLE"] == "PROFIL"]["ROLE_NAME"])
+    counts = act.groupby("ROLE").size()
+    rows = []
+    for g in BUSINESS_GROUPS:
+        row = {"Groupe": GROUP_LABELS[g]}
+        for p, label in PROFILE_LABELS.items():
+            r = f"{g}_{p}"
+            row[label] = f"{r}  ({int(counts.get(r, 0))})" if r in prof else "—"
+        rows.append(row)
+    st.markdown("**Les 20 rôles de profil** (entre parenthèses : nombre de personnes)")
+    show_df(pd.DataFrame(rows))
+
+    # 3. Ce que chaque profil peut faire
+    st.markdown("**Ce que chaque profil peut faire** (identique dans chaque groupe)")
+    show_df(PROFILE_RIGHTS)
 
     with st.expander("🔎 Voir de quoi est fait un rôle de profil"):
         prof_roles = sorted(t["ROLES"][t["ROLES"]["TYPE_ROLE"] == "PROFIL"]["ROLE_NAME"])
@@ -1262,6 +1274,9 @@ def page_costs(t):
     m["GROUPE"] = m["GROUPE"].map(GROUP_LABELS)
     by = m.groupby(["GROUPE", "TYPE"], as_index=False)[["CREDITS_USED", "COUT_USD"]].sum()
     tot = by.groupby("GROUPE", as_index=False)[["CREDITS_USED", "COUT_USD"]].sum().sort_values("COUT_USD", ascending=False)
+    if tot.empty:
+        st.info("Aucune consommation sur la période.")
+        return
     k = st.columns(len(tot))
     for col, (_, r) in zip(k, tot.iterrows()):
         col.metric(r["GROUPE"], f"{r['COUT_USD']:,.0f} $", f"{r['CREDITS_USED']:.1f} crédits", delta_color="off")

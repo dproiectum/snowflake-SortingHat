@@ -419,6 +419,7 @@ def decide(t: dict, login: str, objet: str, now: pd.Timestamp, non_masque: bool 
 
 def cost_by_group(metering: pd.DataFrame, credit_price: float = 3.0) -> pd.DataFrame:
     m = metering.copy()
+    m["CREDITS_USED"] = pd.to_numeric(m["CREDITS_USED"], errors="coerce").astype(float)
     m["GROUPE"] = m["WAREHOUSE_NAME"].str.extract(r"^WH_([A-Z]+)_")[0]
     m["TYPE"] = m["WAREHOUSE_NAME"].str.endswith("_XS").map({True: "XS (courant)", False: "Transformation"})
     m["COUT_USD"] = m["CREDITS_USED"].astype(float) * credit_price
